@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "GII Web is a platform for sharing and discovering web development resources.",
 
-  // âœ… Google Verification
+  // Google Search Console verification
   verification: {
     google: "wmN2wfP3S-R0AANiexObbTM64phtj3cPI-wDk2IaEkI",
   },
