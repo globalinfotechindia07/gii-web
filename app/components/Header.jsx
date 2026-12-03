@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import logo from "../../public/GII.png";
-import { Menu, X, Home, Server, Package, Users, Zap } from "lucide-react";
+import { Menu, X, Home, Server, Package, Users, Zap, LogIn, UserPlus } from "lucide-react";
 
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -12,10 +12,7 @@ const Header = () => {
   const [activeLink, setActiveLink] = useState("/");
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
-    };
-
+    const handleScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -73,33 +70,39 @@ const Header = () => {
           </Link>
 
           {/* Desktop Tabs */}
-          <div className="hidden md:flex items-center gap-1 bg-white/5 border border-white/10 p-1 rounded-xl backdrop-blur">
+          <div className="hidden lg:flex items-center gap-1 bg-white/5 border border-white/10 p-1 rounded-xl backdrop-blur">
             {navLinks.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
                 onClick={() => setActiveLink(href)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs lg:text-sm font-bold transition-all
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs lg:text-sm font-bold transition-all
                 ${
                   activeLink === href
                     ? "bg-blue-600 text-white"
                     : "text-gray-400 hover:text-white hover:bg-white/5"
                 }`}
               >
-                <Icon size={14} />
-                {label}
+                <Icon size={14} /> {label}
               </Link>
             ))}
           </div>
 
-          {/* ✅ FIXED CTA */}
-          <Link
-            href="/contact-section"
-            className="hidden md:flex items-center gap-2 px-5 py-2.5 text-sm font-bold bg-white text-black rounded-xl transition hover:bg-blue-600 hover:text-white"
-          >
-            <Zap size={16} />
-            Get Started
-          </Link>
+          {/* Account Actions */}
+          <div className="hidden md:flex items-center gap-2">
+            <Link
+              href="/login"
+              className="flex items-center gap-2 rounded-xl border border-white/20 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-white/10"
+            >
+              <LogIn size={16} /> Login
+            </Link>
+            <Link
+              href="/register"
+              className="hidden lg:flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-500"
+            >
+              <UserPlus size={16} /> Become Reseller
+            </Link>
+          </div>
 
           {/* Mobile Button */}
           <button
@@ -127,26 +130,38 @@ const Header = () => {
                 setActiveLink(href);
                 setIsOpen(false);
               }}
-              className={`flex items-center gap-4 p-5 rounded-xl text-lg font-semibold transition-all duration-300
+              className={`flex items-center gap-4 p-4 rounded-xl text-lg font-semibold transition-all
               ${
                 activeLink === href
                   ? "bg-blue-600 text-white"
                   : "bg-slate-800 text-gray-200 hover:bg-blue-600 hover:text-white"
               }`}
             >
-              <Icon size={22} />
-              {label}
+              <Icon size={22} /> {label}
             </Link>
           ))}
 
-          {/* ✅ FIXED MOBILE CTA */}
+          {/* Account Actions */}
           <Link
-            href="/contact-section"
-            className="mt-6 flex items-center justify-center gap-2 p-4 bg-white text-black rounded-xl font-bold hover:bg-gray-200 transition"
+            href="/login"
             onClick={() => setIsOpen(false)}
+            className="mt-3 flex items-center justify-center gap-2 rounded-xl border border-white/20 p-4 font-bold text-white"
           >
-            <Zap size={18} />
-            Get Started
+            <LogIn size={18} /> Login
+          </Link>
+          <Link
+            href="/register"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 p-4 font-bold text-white"
+          >
+            <UserPlus size={18} /> Become Reseller
+          </Link>
+          <Link
+            href="/admin/login"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center justify-center gap-2 p-3 text-sm text-gray-400"
+          >
+            <Zap size={16} /> Admin Login
           </Link>
         </div>
       </div>
