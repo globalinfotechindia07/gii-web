@@ -5,6 +5,13 @@ import { useState } from "react";
 import { apiGet, apiPatch, apiPost, apiPut } from "../../../services";
 import { Badge, Cell, ErrorText, Loading, Notice, PageHeading, Pager, Panel, Table, buttonClass, inputClass, secondaryButtonClass } from "./ui";
 
+const formatINR = (value) => new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+}).format(Number(value ?? 0));
+
 export default function AdminOperations({ module }) {
   if (module === "admins") return <AdminManagement />;
   if (module === "settings") return <SettingsPage />;
@@ -127,7 +134,7 @@ function SalesPage() {
   return <><PageHeading eyebrow="Business operations" title="Sales Management" description="Business-level sale records only. Customer and lead information is excluded by the backend." />
     <ErrorText error={query.error} />{mutation.isError && <ErrorText error={mutation.error} />}
     <Panel className="mb-4"><select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className={inputClass}><option value="">All sale statuses</option><option>CONFIRMED</option><option>REVERSED</option></select></Panel>
-    {query.isPending ? <Loading /> : <Panel><Table columns={["Sale", "Reseller", "Project", "Sale date", "Amount", "Commission", "Action"]} rows={rows} renderRow={(sale) => <tr key={sale.id}><Cell>#{sale.id}</Cell><Cell><p className="font-medium text-white">{sale.reseller?.user?.name || sale.reseller?.companyName || `Reseller ${sale.resellerId}`}</p><p className="text-xs text-slate-500">{sale.reseller?.companyName || ""}</p></Cell><Cell>{sale.project?.name || sale.product?.name || "—"}</Cell><Cell>{new Date(sale.saleDate).toLocaleDateString()}</Cell><Cell>?{Number(sale.amount).toLocaleString("en-IN")}</Cell><Cell>{sale.commission ? `?${Number(sale.commission.amount).toLocaleString("en-IN")} · ${sale.commission.status}` : "—"}</Cell><Cell>{sale.commission && canManage && <select disabled={mutation.isPending} defaultValue={sale.commission.status} onChange={(e) => mutation.mutate({ id: sale.commission.id, status: e.target.value })} className="rounded-md border border-white/10 bg-slate-950 px-2 py-1 text-xs"><option>PENDING</option><option>APPROVED</option><option>PAID</option></select>}</Cell></tr>} empty="No sales found." /><Pager page={page} totalPages={query.data?.meta?.totalPages || 1} onChange={setPage} /></Panel>}
+    {query.isPending ? <Loading /> : <Panel><Table columns={["Sale", "Reseller", "Project", "Sale date", "Amount", "Commission", "Action"]} rows={rows} renderRow={(sale) => <tr key={sale.id}><Cell>#{sale.id}</Cell><Cell><p className="font-medium text-white">{sale.reseller?.user?.name || sale.reseller?.companyName || `Reseller ${sale.resellerId}`}</p><p className="text-xs text-slate-500">{sale.reseller?.companyName || ""}</p></Cell><Cell>{sale.project?.name || sale.product?.name || "—"}</Cell><Cell>{new Date(sale.saleDate).toLocaleDateString()}</Cell><Cell>{formatINR(sale.amount)}</Cell><Cell>{sale.commission ? `${formatINR(sale.commission.amount)} · ${sale.commission.status}` : "—"}</Cell><Cell>{sale.commission && canManage && <select disabled={mutation.isPending} defaultValue={sale.commission.status} onChange={(e) => mutation.mutate({ id: sale.commission.id, status: e.target.value })} className="rounded-md border border-white/10 bg-slate-950 px-2 py-1 text-xs"><option>PENDING</option><option>APPROVED</option><option>PAID</option></select>}</Cell></tr>} empty="No sales found." /><Pager page={page} totalPages={query.data?.meta?.totalPages || 1} onChange={setPage} /></Panel>}
   </>;
 }
 function ReportsPage() {
@@ -139,12 +146,12 @@ function ReportsPage() {
     ["Total Leads", summary.data?.totalLeads ?? "—"],
     ["Conversions", `${summary.data?.convertedLeads ?? 0} (${summary.data?.conversionRate ?? 0}%)`],
     ["Confirmed Sales", summary.data?.salesCount ?? "—"],
-    ["Sales Amount", `?${Number(summary.data?.salesAmount || 0).toLocaleString("en-IN")}`],
+    ["Sales Amount", formatINR(summary.data?.salesAmount)],
   ];
   return <><PageHeading eyebrow="Business reporting" title="Reports & Analytics" description="Aggregated business reports. No lead/customer records are included." />
     {summary.isError && <ErrorText error={summary.error} />}{summary.isPending ? <Loading /> : <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{cards.map(([label, value]) => <Panel key={label}><p className="text-xs text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold text-white">{value}</p></Panel>)}</div>}
-    <div className="grid gap-5 xl:grid-cols-2"><Panel><h2 className="mb-4 font-semibold text-white">Reseller performance (aggregates)</h2>{performance.isPending ? <Loading /> : performance.isError ? <ErrorText error={performance.error} /> : <Table columns={["Reseller", "Leads", "Conversions", "Sales"]} rows={performance.data?.items || []} renderRow={(r) => <tr key={r.resellerId}><Cell>{r.name}</Cell><Cell>{r.totalLeads}</Cell><Cell>{r.convertedLeads} ({r.conversionRate}%)</Cell><Cell>?{Number(r.salesAmount).toLocaleString("en-IN")}</Cell></tr>} />}</Panel>
-      <Panel><h2 className="mb-4 font-semibold text-white">Sales by product</h2>{salesProducts.isPending ? <Loading /> : salesProducts.isError ? <ErrorText error={salesProducts.error} /> : <Table columns={["Product", "Sales", "Amount"]} rows={salesProducts.data?.items || []} renderRow={(r) => <tr key={r.productId || r.product}><Cell>{r.product}</Cell><Cell>{r.salesCount}</Cell><Cell>?{Number(r.salesAmount).toLocaleString("en-IN")}</Cell></tr>} />}</Panel></div>
+    <div className="grid gap-5 xl:grid-cols-2"><Panel><h2 className="mb-4 font-semibold text-white">Reseller performance (aggregates)</h2>{performance.isPending ? <Loading /> : performance.isError ? <ErrorText error={performance.error} /> : <Table columns={["Reseller", "Leads", "Conversions", "Sales"]} rows={performance.data?.items || []} renderRow={(r) => <tr key={r.resellerId}><Cell>{r.name}</Cell><Cell>{r.totalLeads}</Cell><Cell>{r.convertedLeads} ({r.conversionRate}%)</Cell><Cell>{formatINR(r.salesAmount)}</Cell></tr>} />}</Panel>
+      <Panel><h2 className="mb-4 font-semibold text-white">Sales by product</h2>{salesProducts.isPending ? <Loading /> : salesProducts.isError ? <ErrorText error={salesProducts.error} /> : <Table columns={["Product", "Sales", "Amount"]} rows={salesProducts.data?.items || []} renderRow={(r) => <tr key={r.productId || r.product}><Cell>{r.product}</Cell><Cell>{r.salesCount}</Cell><Cell>{formatINR(r.salesAmount)}</Cell></tr>} />}</Panel></div>
   </>;
 }
 

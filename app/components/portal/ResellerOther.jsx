@@ -5,6 +5,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPatch, updateResellerProfile, getResellerProfile } from "../../../services";
 import { Badge, Cell, ErrorText, Field, Loading, PageHeading, Panel, Table, buttonClass, inputClass, secondaryButtonClass } from "./ui";
 
+const formatINR = (value) => new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+}).format(Number(value ?? 0));
+
 export default function ResellerOther({ module }) {
   if (module === "sales") return <MySales />;
   if (module === "notifications") return <MyNotifications />;
@@ -15,7 +22,7 @@ function MySales() {
   const query = useQuery({ queryKey: ["mySales"], queryFn: () => apiGet("/reseller/sales", { page: 1, limit: 100 }) });
   const rows = query.data?.items || [];
   return <><PageHeading eyebrow="My business" title="My Sales" description="Sales recorded from your own lead conversions. This endpoint is scoped to your reseller account." /><ErrorText error={query.error} />
-    {query.isPending ? <Loading /> : <Panel><div className="mb-4 flex justify-between text-sm"><span className="text-slate-400">Confirmed sales total</span><strong className="text-white">₹{Number(query.data?.totalAmount || 0).toLocaleString("en-IN")}</strong></div><Table columns={["Sale date", "Customer", "Product / project", "Amount", "Status", "Commission"]} rows={rows} renderRow={(sale) => <tr key={sale.id}><Cell>{new Date(sale.saleDate).toLocaleDateString()}</Cell><Cell><p className="font-medium text-white">{sale.customerName}</p><p className="text-xs text-slate-500">{sale.customerEmail || sale.customerMobile || ""}</p></Cell><Cell>{sale.project?.name || sale.product?.name || "—"}</Cell><Cell>₹{Number(sale.amount).toLocaleString("en-IN")}</Cell><Cell><Badge tone={sale.status === "CONFIRMED" ? "green" : "red"}>{sale.status}</Badge></Cell><Cell>{sale.commission ? `₹${Number(sale.commission.amount).toLocaleString("en-IN")} · ${sale.commission.status}` : "Not configured"}</Cell></tr>} empty="No sales yet. Record a sale by converting one of your leads." /></Panel>}
+    {query.isPending ? <Loading /> : <Panel><div className="mb-4 flex justify-between text-sm"><span className="text-slate-400">Confirmed sales total</span><strong className="text-white">{formatINR(query.data?.totalAmount)}</strong></div><Table columns={["Sale date", "Customer", "Product / project", "Amount", "Status", "Commission"]} rows={rows} renderRow={(sale) => <tr key={sale.id}><Cell>{new Date(sale.saleDate).toLocaleDateString()}</Cell><Cell><p className="font-medium text-white">{sale.customerName}</p><p className="text-xs text-slate-500">{sale.customerEmail || sale.customerMobile || ""}</p></Cell><Cell>{sale.project?.name || sale.product?.name || "—"}</Cell><Cell>{formatINR(sale.amount)}</Cell><Cell><Badge tone={sale.status === "CONFIRMED" ? "green" : "red"}>{sale.status}</Badge></Cell><Cell>{sale.commission ? `${formatINR(sale.commission.amount)} · ${sale.commission.status}` : "Not configured"}</Cell></tr>} empty="No sales yet. Record a sale by converting one of your leads." /></Panel>}
   </>;
 }
 
