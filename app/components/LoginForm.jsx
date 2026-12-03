@@ -15,13 +15,13 @@ export default function LoginForm({ adminOnly = false }) {
     onSuccess: (user) => {
       queryClient.setQueryData(["currentUser"], user);
       if (user.role === "SUPER_ADMIN" || user.role === "ADMIN") {
-        router.push("/admin/dashboard");
+        router.push(user.role === "RESELLER" ? "/reseller/dashboard" : "/admin/dashboard");
       } else if (adminOnly) {
         logout().catch(() => {});
         queryClient.removeQueries({ queryKey: ["currentUser"] });
         setError("This account does not have administrator access.");
       } else {
-        setError("Login successful. The reseller portal is not available in this frontend yet.");
+        router.push("/reseller/dashboard");
       }
     },
     onError: (err) => setError(err.response?.data?.message || "Unable to log in. Check the backend connection and your credentials."),
@@ -57,6 +57,7 @@ export default function LoginForm({ adminOnly = false }) {
     </main>
   );
 }
+
 
 
 

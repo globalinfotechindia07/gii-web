@@ -1,5 +1,5 @@
-﻿import Footer from "./components/Footer";
-import Header from "./components/Header";
+﻿import SiteChrome from "./components/SiteChrome";
+
 import "./globals.css";
 import type { Metadata } from "next";
 import Script from "next/script";
@@ -76,12 +76,12 @@ export default function RootLayout({
           }}
         />
 
-        <Header />
-        {children}
-        <Footer />
+        <SiteChrome>{children}</SiteChrome>
         </Providers>
       </body>
     </html>
   );
 }
+
+
 
