@@ -1,6 +1,7 @@
 import React from "react";
 import HeroSection from "./hero-section/HeroSection";
 import ServicesSection from "./services-section/ServicesSection";
+import WhatWeResellSection from "./what-we-resell-section/WhatWeResellSection";
 import ProductsSection from "./products-section/ProductsSection";
 import ClientsSection from "./clients-section/ClientsSection";
 import PartnersSection from "./partners-section/PartnersSection";
@@ -16,6 +17,7 @@ function page() {
 
       <HeroSection />
       <ServicesSection />
+      <WhatWeResellSection />
       <ProductsSection />
       <WhyChooseUsHeader />
       <WhyChooseUsCards />
