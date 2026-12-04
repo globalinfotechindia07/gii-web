@@ -83,18 +83,22 @@ function SettingsPage() {
   const set = (key, value) => setSettingsOverride((s) => ({ ...(s ?? query.data?.settings ?? {}), [key]: value }));
   return <>
     <PageHeading eyebrow="Configuration" title="Settings" description="These options are saved by the backend. Changes require Super Admin access." />
-    {query.isPending ? <Loading /> : query.isError ? <ErrorText error={query.error} /> : <Panel className="max-w-2xl">
-      <div className="space-y-5">
-        <label className="flex items-center justify-between gap-4 text-sm text-slate-200">Allow Admins to approve reseller applications
-          <input type="checkbox" checked={settings.admin_can_approve === "true"} disabled={!canManage} onChange={(e) => set("admin_can_approve", e.target.checked ? "true" : "false")} className="h-4 w-4 accent-blue-500" />
-        </label>
-        <label className="flex items-center justify-between gap-4 text-sm text-slate-200">Notify staff when a reseller adds a lead
-          <input type="checkbox" checked={settings.notify_admin_new_lead === "true"} disabled={!canManage} onChange={(e) => set("notify_admin_new_lead", e.target.checked ? "true" : "false")} className="h-4 w-4 accent-blue-500" />
-        </label>
-        <label className="block text-sm text-slate-300">Commission type<select value={settings.commission_type || "NONE"} disabled={!canManage} onChange={(e) => set("commission_type", e.target.value)} className={inputClass}><option value="NONE">No commission</option><option value="PERCENT">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
-        <label className="block text-sm text-slate-300">Commission value<input type="number" min="0" step="0.01" value={settings.commission_value ?? "0"} disabled={!canManage} onChange={(e) => set("commission_value", e.target.value)} className={inputClass} /></label>
+    {query.isPending ? <Loading /> : query.isError ? <ErrorText error={query.error} /> : <Panel className="w-full lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl">
+      <div className="space-y-5 sm:space-y-6">
+        <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
+          <label className="flex items-start justify-between gap-3 text-sm text-slate-200 sm:items-center sm:gap-4">Allow Admins to approve reseller applications
+            <input type="checkbox" checked={settings.admin_can_approve === "true"} disabled={!canManage} onChange={(e) => set("admin_can_approve", e.target.checked ? "true" : "false")} className="h-5 w-5 shrink-0 accent-blue-500 sm:h-4 sm:w-4" />
+          </label>
+          <label className="flex items-start justify-between gap-3 text-sm text-slate-200 sm:items-center sm:gap-4">Notify staff when a reseller adds a lead
+            <input type="checkbox" checked={settings.notify_admin_new_lead === "true"} disabled={!canManage} onChange={(e) => set("notify_admin_new_lead", e.target.checked ? "true" : "false")} className="h-5 w-5 shrink-0 accent-blue-500 sm:h-4 sm:w-4" />
+          </label>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2 md:gap-6">
+          <label className="block text-sm text-slate-300">Commission type<select value={settings.commission_type || "NONE"} disabled={!canManage} onChange={(e) => set("commission_type", e.target.value)} className={inputClass}><option value="NONE">No commission</option><option value="PERCENT">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
+          <label className="block text-sm text-slate-300">Commission value<input type="number" min="0" step="0.01" value={settings.commission_value ?? "0"} disabled={!canManage} onChange={(e) => set("commission_value", e.target.value)} className={inputClass} /></label>
+        </div>
         {message && <p role="status" className="text-sm text-slate-300">{message}</p>}
-        {canManage && <button onClick={() => mutation.mutate()} disabled={mutation.isPending} className={buttonClass}>{mutation.isPending ? "Saving..." : "Save settings"}</button>}
+        {canManage && <button onClick={() => mutation.mutate()} disabled={mutation.isPending} className={`${buttonClass} w-full sm:w-auto`}>{mutation.isPending ? "Saving..." : "Save settings"}</button>}
       </div>
     </Panel>}
   </>;
