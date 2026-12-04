@@ -38,22 +38,142 @@ function Profile() {
   const client = useQueryClient();
   const query = useQuery({ queryKey: ["myProfile"], queryFn: getResellerProfile });
   const [message, setMessage] = useState("");
-  const mutation = useMutation({ mutationFn: updateResellerProfile, onSuccess: () => { setMessage("Profile updated."); client.invalidateQueries({ queryKey: ["myProfile"] }); client.invalidateQueries({ queryKey: ["currentUser"] }); }, onError: (err) => setMessage(err.response?.data?.message || "Profile could not be saved.") });
+  const mutation = useMutation({
+    mutationFn: updateResellerProfile,
+    onSuccess: () => {
+      setMessage("Profile updated.");
+      client.invalidateQueries({ queryKey: ["myProfile"] });
+      client.invalidateQueries({ queryKey: ["currentUser"] });
+    },
+    onError: (err) =>
+      setMessage(err.response?.data?.message || "Profile could not be saved."),
+  });
   const profile = query.data;
-  return <><PageHeading eyebrow="Your account" title="Profile" description="Update your reseller contact and business details." /><ErrorText error={query.error} />
-    {query.isPending ? <Loading /> : profile && <Panel className="max-w-3xl"><form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); mutation.mutate(Object.fromEntries(f.entries())); }}>
-      <Field label="Full name"><input name="name" required minLength={2} defaultValue={profile.user?.name || ""} className={inputClass} /></Field>
-      <Field label="Email (managed by backend; cannot be changed here)"><input disabled value={profile.user?.email || ""} className={inputClass} /></Field>
-      <Field label="Company name"><input name="companyName" defaultValue={profile.companyName || ""} className={inputClass} /></Field>
-      <Field label="Mobile"><input name="mobile" type="tel" required defaultValue={profile.mobile || ""} className={inputClass} /></Field>
-      <Field label="Address" className="sm:col-span-2"><input name="address" required minLength={5} defaultValue={profile.address || ""} className={inputClass} /></Field>
-      <Field label="City"><input name="city" required minLength={2} defaultValue={profile.city || ""} className={inputClass} /></Field>
-      <Field label="State"><input name="state" required minLength={2} defaultValue={profile.state || ""} className={inputClass} /></Field>
-      <Field label="Country"><input name="country" required minLength={2} defaultValue={profile.country || ""} className={inputClass} /></Field>
-      <Field label="Business type"><select name="businessType" defaultValue={profile.businessType || "Individual"} className={inputClass}><option>Individual</option><option>Company</option><option>Agency</option><option>Freelancer</option><option>Other</option></select></Field>
-      {message && <p role="status" className="text-sm text-slate-300 sm:col-span-2">{message}</p>}
-      <button className={buttonClass} disabled={mutation.isPending}>{mutation.isPending ? "Saving..." : "Save profile"}</button>
-    </form></Panel>}</>;
-}
 
+  return (
+    <div className="w-full min-w-0 max-w-none">
+      <PageHeading
+        eyebrow="Your account"
+        title="Profile"
+        description="Update your reseller contact and business details."
+      />
+      <ErrorText error={query.error} />
+      {query.isPending ? (
+        <Loading />
+      ) : (
+        profile && (
+          <Panel className="w-full min-w-0 max-w-none p-4 sm:p-6">
+            <form
+              className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                mutation.mutate(Object.fromEntries(f.entries()));
+              }}
+            >
+              <Field label="Full name">
+                <input
+                  name="name"
+                  required
+                  minLength={2}
+                  defaultValue={profile.user?.name || ""}
+                  className={`${inputClass} w-full`}
+                />
+              </Field>
+              <Field label="Email (managed by backend; cannot be changed here)">
+                <input
+                  disabled
+                  value={profile.user?.email || ""}
+                  className={`${inputClass} w-full`}
+                />
+              </Field>
+              <Field label="Company name">
+                <input
+                  name="companyName"
+                  defaultValue={profile.companyName || ""}
+                  className={`${inputClass} w-full`}
+                />
+              </Field>
+              <Field label="Mobile">
+                <input
+                  name="mobile"
+                  type="tel"
+                  required
+                  defaultValue={profile.mobile || ""}
+                  className={`${inputClass} w-full`}
+                />
+              </Field>
+              <Field label="Address" className="md:col-span-2 lg:col-span-2">
+                <input
+                  name="address"
+                  required
+                  minLength={5}
+                  defaultValue={profile.address || ""}
+                  className={`${inputClass} w-full`}
+                />
+              </Field>
+              <Field label="City">
+                <input
+                  name="city"
+                  required
+                  minLength={2}
+                  defaultValue={profile.city || ""}
+                  className={`${inputClass} w-full`}
+                />
+              </Field>
+              <Field label="State">
+                <input
+                  name="state"
+                  required
+                  minLength={2}
+                  defaultValue={profile.state || ""}
+                  className={`${inputClass} w-full`}
+                />
+              </Field>
+              <Field label="Country">
+                <input
+                  name="country"
+                  required
+                  minLength={2}
+                  defaultValue={profile.country || ""}
+                  className={`${inputClass} w-full`}
+                />
+              </Field>
+              <Field label="Business type">
+                <select
+                  name="businessType"
+                  defaultValue={profile.businessType || "Individual"}
+                  className={`${inputClass} w-full`}
+                >
+                  <option>Individual</option>
+                  <option>Company</option>
+                  <option>Agency</option>
+                  <option>Freelancer</option>
+                  <option>Other</option>
+                </select>
+              </Field>
+              {message && (
+                <p
+                  role="status"
+                  className="break-words text-sm text-slate-300 md:col-span-2 lg:col-span-3"
+                >
+                  {message}
+                </p>
+              )}
+              <div className="flex flex-col gap-2 sm:flex-row md:col-span-2 lg:col-span-3">
+                <button
+                  type="submit"
+                  className={`${buttonClass} w-full sm:w-auto`}
+                  disabled={mutation.isPending}
+                >
+                  {mutation.isPending ? "Saving..." : "Save profile"}
+                </button>
+              </div>
+            </form>
+          </Panel>
+        )
+      )}
+    </div>
+  );
+}
 
