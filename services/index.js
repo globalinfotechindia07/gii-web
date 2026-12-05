@@ -14,6 +14,11 @@ export const apiDelete = async (path) => (await apiClient.delete(path)).data;
 
 export const login = async (credentials) => (await apiClient.post("/auth/login", credentials)).data.user;
 export const registerReseller = async (details) => (await apiClient.post("/auth/register", details)).data;
+export const verifyResellerOtp = async (details) =>
+  (await apiClient.post("/auth/verify-otp", details)).data;
+
+export const resendResellerOtp = async (details) =>
+  (await apiClient.post("/auth/resend-otp", details)).data;
 export const getCurrentUser = async () => (await apiClient.get("/auth/me")).data.user;
 export const logout = async () => (await apiClient.post("/auth/logout")).data;
 
@@ -21,7 +26,7 @@ export const getAdminDashboardSummary = async () => (await apiClient.get("/repor
 export const getResellerDashboard = async () => (await apiClient.get("/reseller/dashboard")).data;
 export const getResellerProfile = async () => (await apiClient.get("/reseller/profile")).data.profile;
 export const updateResellerProfile = async (profile) => (await apiClient.put("/reseller/profile", profile)).data.profile;
-export const apiUpload = async (path, formData) => (await apiClient.post(path, formData, { headers: { "Content-Type": "multipart/form-data" } })).data;
+export const apiUpload = async (path, formData) => (await apiClient.post(path, formData, { headers: {"Content-Type": "multipart/form-data",},})).data;
 export const downloadFile = async (path, filename) => {
   const response = await apiClient.get(path, { responseType: "blob" });
   const url = URL.createObjectURL(response.data);

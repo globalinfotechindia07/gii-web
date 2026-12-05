@@ -2,9 +2,9 @@ import ResellProjectDetailClient from "./ResellProjectDetailClient";
 
 export function generateStaticParams() {
   return [
-    { id: "dronacharya-erp" },
-    { id: "dental-clinic-mgmt" },
-    { id: "gram-panchayat-suite" },
+    { id: "1" },
+    { id: "2" },
+    { id: "3" },
   ];
 }
 

@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { registerReseller } from "../../services";
 import { useResellSelection } from "../../context/ResellSelectionContext";
 
@@ -10,36 +11,60 @@ const inputClass =
   "mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2.5 text-white outline-none focus:border-blue-400";
 
 export default function RegisterForm() {
-  const [result, setResult] = useState(null);
+  const router = useRouter();
   const [error, setError] = useState("");
   const { selectedIds, clearSelection } = useResellSelection();
 
   const mutation = useMutation({
-    mutationFn: registerReseller,
-    onSuccess: (data) => {
-      setError("");
-      setResult(data);
-      clearSelection();
-    },
-    onError: (err) =>
-      setError(
-        err.response?.data?.message ||
-          "Registration failed. Check the backend connection and form details."
-      ),
+  mutationFn: registerReseller,
+
+  onSuccess: (data, variables) => {
+    setError("");
+    clearSelection();
+
+    const email = data.email || variables.email;
+
+    router.push(
+      `/register/verify?email=${encodeURIComponent(email)}`
+    );
+  },
+
+  onError: (err) => {
+    setError(
+      err.response?.data?.message ||
+        "Registration failed. Please try again."
+    );
+  },
   });
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    setError("");
-    setResult(null);
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    const details = {
-      ...Object.fromEntries(values.entries()),
-      selectedProjectIds: selectedIds,
-    };
-    mutation.mutate(details, { onSuccess: () => form.reset() });
+  
+const handleSubmit = (event) => {
+  event.preventDefault();
+  setError("");
+
+  const values = new FormData(event.currentTarget);
+
+  const projectIds = selectedIds.map((id) => Number(id));
+
+  if (
+    projectIds.length === 0 ||
+    projectIds.some((id) => !Number.isInteger(id) || id <= 0)
+  ) {
+    setError("Please select at least one valid project from the Resell page.");
+    return;
+  }
+
+  const details = {
+    ...Object.fromEntries(values.entries()),
+    selectedProjectIds: projectIds,
   };
+
+  console.log("Selected IDs:", selectedIds);
+  console.log("Registration payload:", details);
+
+  mutation.mutate(details);
+};
+
 
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-24 text-white sm:py-32">
@@ -143,23 +168,6 @@ export default function RegisterForm() {
             >
               {error}
             </p>
-          )}
-
-          {result && (
-            <div
-              role="status"
-              className="rounded-lg bg-green-950/60 p-4 text-sm text-green-200 sm:col-span-2"
-            >
-              <p>{result.message}</p>
-              {result.devVerifyLink && (
-                <p className="mt-2">
-                  Local development email verification:{" "}
-                  <a className="break-all underline" href={result.devVerifyLink}>
-                    Verify your email
-                  </a>
-                </p>
-              )}
-            </div>
           )}
 
           <button

@@ -49,8 +49,43 @@ function Projects() {
   const products = useQuery({ queryKey: ["adminProducts", "project-options"], queryFn: () => apiGet("/products", { page: 1, limit: 100 }) });
   const closeForm = () => { setFormOpen(false); setEditing(null); setFormError(""); };
   const save = useMutation({
-    mutationFn: ({ id, body }) => id ? apiPut(`/projects/${id}`, body) : apiPost("/projects", body),
-    onSuccess: () => { closeForm(); setError(null); client.invalidateQueries({ queryKey: ["adminProjects"] }); }, onError: setError,
+  mutationFn: async ({ id, body, logo }) => {
+    // Create or update project first
+    const result = id
+      ? await apiPut(`/projects/${id}`, body)
+      : await apiPost("/projects", body);
+
+    const projectId = id || result.item?.id;
+
+    if (!projectId) {
+      throw new Error("Project was saved, but project ID was not returned.");
+    }
+
+    // Upload logo separately
+    if (logo && logo.size > 0) {
+      const form = new FormData();
+      form.append("logo", logo);
+
+      await apiUpload(`/projects/${projectId}/logo`, form);
+    }
+
+    return result;
+  },
+
+  onSuccess: () => {
+    closeForm();
+    setError(null);
+
+    client.invalidateQueries({
+      queryKey: ["adminProjects"],
+    });
+
+    client.invalidateQueries({
+      queryKey: ["publicResellProjects"],
+    });
+  },
+
+  onError: setError,
   });
   const toggle = useMutation({ mutationFn: ({ id, isActive }) => apiPatch(`/projects/${id}/status`, { isActive }), onSuccess: () => client.invalidateQueries({ queryKey: ["adminProjects"] }), onError: setError });
   const remove = useMutation({ mutationFn: (id) => apiDelete(`/projects/${id}`), onSuccess: () => client.invalidateQueries({ queryKey: ["adminProjects"] }), onError: setError });
@@ -71,20 +106,63 @@ function Projects() {
   const removeCred = (i) => setCreds((list) => list.filter((_, idx) => idx !== i));
 
   const submit = (e) => {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const body = { name: f.get("name"), productId: f.get("productId"), description: f.get("description"), demoUrl: f.get("demoUrl"), testingUrl: f.get("testingUrl"), isActive: f.get("isActive") === "true" };
-    if (canManage) {
-      
-      const filled = creds.filter((c) => c.id || c.username.trim() || c.password);
-      for (const c of filled) {
-        if (!c.username.trim()) return setFormError("Username is required for every login.");
-        if (!c.id && !c.password) return setFormError(`Password is required for new login "${c.username}".`);
+  e.preventDefault();
+
+  const f = new FormData(e.currentTarget);
+
+  const body = {
+    name: f.get("name"),
+    productId: f.get("productId"),
+    subHeading: f.get("subHeading"),
+    description: f.get("description"),
+    demoUrl: f.get("demoUrl"),
+    testingUrl: f.get("testingUrl"),
+    isActive: f.get("isActive") === "true",
+    isPublicResellable:
+      f.get("isPublicResellable") === "true",
+  };
+
+  if (canManage) {
+    const filled = creds.filter(
+      (c) => c.id || c.username.trim() || c.password
+    );
+
+    for (const c of filled) {
+      if (!c.username.trim()) {
+        setFormError("Username is required for every login.");
+        return;
       }
-      body.credentials = filled.map((c) => ({ id: c.id, label: c.label.trim() || undefined, username: c.username.trim(), password: c.password || undefined }));
+
+      if (!c.id && !c.password) {
+        setFormError(
+          `Password is required for new login "${c.username}".`
+        );
+        return;
+      }
     }
-    setFormError("");
-    save.mutate({ id: editing?.id, body });
+
+    body.credentials = filled.map((c) => ({
+      id: c.id,
+      label: c.label.trim() || undefined,
+      username: c.username.trim(),
+      password: c.password || undefined,
+    }));
+  }
+
+  const logo = f.get("logo");
+
+  if (logo && logo.size > 2 * 1024 * 1024) {
+    setFormError("Logo size must be 2 MB or less.");
+    return;
+  }
+
+  setFormError("");
+
+  save.mutate({
+    id: editing?.id,
+    body,
+    logo,
+  });
   };
 
   return <><PageHeading eyebrow="Project catalog" title="Projects" description="Create and manage projects, demo links, testing URLs and encrypted credentials. Admins can view records; Super Admin controls changes." />
@@ -110,6 +188,26 @@ function Projects() {
           <Field label="Product"><select name="productId" required defaultValue={editing?.productId || ""} className={inputClass}><option value="" disabled>Select a product</option>{(products.data?.items || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
         </div>
         <Field label="Description"><textarea name="description" rows={3} defaultValue={editing?.description || ""} className={inputClass} /></Field>
+        <Field label="Project sub heading">
+        <input name="subHeading" defaultValue={editing?.subHeading || ""}
+        maxLength={250} placeholder="Enter project sub heading" className={inputClass}/>
+        </Field>
+
+        <Field label="Project logo">
+        <input name="logo" type="file" accept="image/png,image/jpeg,image/webp" className="mt-2 w-full text-sm text-slate-400"/>
+        <p className="mt-1 text-xs text-slate-500">JPG, PNG or WebP. Maximum file size: 2 MB.</p>
+        {editing?.logoUrl && (
+        <p className="mt-2 text-xs text-green-300">
+        Existing logo is uploaded. Select another file to replace it.
+        </p>)}
+        </Field>
+
+        <Field label="Show in What We Resell section">
+        <select name="isPublicResellable" defaultValue={String(editing?.isPublicResellable ?? false)} className={inputClass}>
+        <option value="true">Yes</option>
+    <option value="false">No</option>
+  </select>
+</Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Demo URL"><input name="demoUrl" type="url" defaultValue={editing?.demoUrl || ""} className={inputClass} /></Field>
           <Field label="Testing URL"><input name="testingUrl" type="url" defaultValue={editing?.testingUrl || ""} className={inputClass} /></Field>
