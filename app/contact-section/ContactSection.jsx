@@ -61,8 +61,8 @@ const ContactSection = () => {
                   <h3 className="font-semibold text-lg mb-2">Address</h3>
                   <p className="text-gray-400">
                     Global Infotech India Pvt. Ltd.<br />
-                    1st Floor, Tech Park<br />
-                    Mumbai, Maharashtra - 400001
+                    Shantiniketan Society, Pratap Nagar,<br />
+                    Nagpur, Maharashtra 440022 
                   </p>
                 </div>
               </div>
@@ -71,7 +71,7 @@ const ContactSection = () => {
                 <Phone className="text-blue-400 flex-shrink-0" size={24} />
                 <div>
                   <h3 className="font-semibold text-lg mb-2">Phone</h3>
-                  <p className="text-gray-400">+91 1234567890</p>
+                  <p className="text-gray-400">+91 8788610181</p>
                 </div>
               </div>
 
@@ -79,7 +79,7 @@ const ContactSection = () => {
                 <Mail className="text-blue-400 flex-shrink-0" size={24} />
                 <div>
                   <h3 className="font-semibold text-lg mb-2">Email</h3>
-                  <p className="text-gray-400">info@globalinfotech.com</p>
+                  <p className="text-gray-400">info@globalinfotechindia.com</p>
                 </div>
               </div>
 
@@ -87,8 +87,8 @@ const ContactSection = () => {
                 <Clock className="text-blue-400 flex-shrink-0" size={24} />
                 <div>
                   <h3 className="font-semibold text-lg mb-2">Business Hours</h3>
-                  <p className="text-gray-400">Monday - Friday: 9:00 AM - 6:00 PM</p>
-                  <p className="text-gray-400">Saturday: 10:00 AM - 4:00 PM</p>
+                  <p className="text-gray-400">Monday - Friday: 9:00 AM - 7:00 PM</p>
+                  <p className="text-gray-400">Saturday: 9:00 AM - 5:00 PM</p>
                 </div>
               </div>
 
