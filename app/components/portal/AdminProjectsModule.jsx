@@ -87,6 +87,7 @@ function Projects() {
 
   onError: setError,
   });
+
   const toggle = useMutation({ mutationFn: ({ id, isActive }) => apiPatch(`/projects/${id}/status`, { isActive }), onSuccess: () => client.invalidateQueries({ queryKey: ["adminProjects"] }), onError: setError });
   const remove = useMutation({ mutationFn: (id) => apiDelete(`/projects/${id}`), onSuccess: () => client.invalidateQueries({ queryKey: ["adminProjects"] }), onError: setError });
   const rows = projects.data?.items || [];
