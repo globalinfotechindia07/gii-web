@@ -1,4 +1,6 @@
-﻿export function PageHeading({ eyebrow, title, description, action }) {
+﻿import React from "react";
+
+export function PageHeading({ eyebrow, title, description, action }) {
   return <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
     <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">{eyebrow}</p><h1 className="mt-2 text-3xl font-bold text-white">{title}</h1>{description && <p className="mt-2 max-w-3xl text-sm text-slate-400">{description}</p>}</div>
     {action}
@@ -32,12 +34,46 @@ export const buttonClass = "rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semi
 export const secondaryButtonClass = "rounded-lg border border-white/15 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-white/5 disabled:opacity-50";
 export const dangerButtonClass = "rounded-lg border border-red-900 px-3 py-2 text-sm font-medium text-red-300 hover:bg-red-950/50 disabled:opacity-50";
 
+
 export function Table({ columns, rows, renderRow, empty = "No records found." }) {
-  return <div className="overflow-x-auto rounded-lg border border-white/10">
-    <table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-slate-950 text-xs uppercase tracking-wide text-slate-500"><tr>{columns.map((column) => <th key={column} className="px-4 py-3 font-semibold">{column}</th>)}</tr></thead>
-      <tbody className="divide-y divide-white/5">{rows.map(renderRow)}{!rows.length && <tr><td colSpan={columns.length} className="px-4 py-10 text-center text-slate-500">{empty}</td></tr>}</tbody>
-    </table>
-  </div>;
+  return (
+    <div className="overflow-x-auto rounded-lg border border-white/10">
+      <table className="w-full min-w-[680px] text-left text-sm">
+        <thead className="bg-slate-950 text-xs uppercase tracking-wide text-slate-500">
+          <tr>
+            {columns.map((column) => (
+              <th key={column} className="px-4 py-3 font-semibold">
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+
+        <tbody className="divide-y divide-white/5">
+          {rows.map((row, index) => {
+            const renderedRow = renderRow(row);
+
+            return (
+              <React.Fragment key={row.id ?? index}>
+                {renderedRow}
+              </React.Fragment>
+            );
+          })}
+
+          {!rows.length && (
+            <tr>
+              <td
+                colSpan={columns.length}
+                className="px-4 py-10 text-center text-slate-500"
+              >
+                {empty}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 export function Cell({ children, className = "" }) {
