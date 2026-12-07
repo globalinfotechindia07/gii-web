@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../../../services";
+import Image from "next/image";
 import { useResellSelection } from "../../../context/ResellSelectionContext";
 
 const FALLBACK_PROJECTS = [
@@ -263,9 +264,11 @@ export default function ResellProjectDetailClient({ id }) {
 
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-slate-950 p-1 sm:h-14 sm:w-14">
 
-                <img
+                <Image
                   src={getSafeImageSrc(project.logoUrl || project.logo)}
                   alt={project.name || "Project"}
+                  width={48}
+                  height={48}
                   className="h-full w-full rounded-lg object-contain"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
@@ -544,9 +547,11 @@ export default function ResellProjectDetailClient({ id }) {
 
                                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-slate-950 p-1">
 
-                                  <img
+                                  <Image
                                     src={getSafeImageSrc(item.logoUrl || item.logo)}
                                     alt={item.name}
+                                    width={48}
+                                    height={48}
                                     className="h-full w-full rounded-lg object-contain"
                                     onError={(e) => {
                                       e.currentTarget.style.display = "none";

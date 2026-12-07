@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../../services";
+import Image from "next/image";
 import { useResellSelection } from "../../context/ResellSelectionContext";
 
 export default function ResellCatalogSelectPage() {
@@ -17,6 +18,16 @@ export default function ResellCatalogSelectPage() {
   });
 
   const projects = data?.items || [];
+
+  console.log(
+  "PUBLIC PROJECT API RESPONSE:",
+  projects.map((project) => ({
+    id: project.id,
+    name: project.name,
+    slug: project.slug,
+    productId: project.productId,
+  }))
+);
 
   return (
     <main className="min-h-screen bg-slate-950 py-10 text-white sm:py-14">
@@ -46,7 +57,7 @@ export default function ResellCatalogSelectPage() {
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <img
+                    <Image
                       src={project.logoUrl || project.logo || "/GII.jpeg"}
                       alt={project.name}
                       className="h-11 w-11 rounded-lg border border-white/10 object-cover bg-slate-950"

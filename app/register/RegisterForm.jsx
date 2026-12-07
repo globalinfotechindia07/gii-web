@@ -38,19 +38,27 @@ export default function RegisterForm() {
   });
 
   
+
 const handleSubmit = (event) => {
   event.preventDefault();
   setError("");
 
   const values = new FormData(event.currentTarget);
 
-  const projectIds = selectedIds.map((id) => Number(id));
+  // Context se selected project IDs
+  const projectIds = [...new Set(
+    selectedIds
+      .map((id) => Number(id))
+      .filter((id) => Number.isSafeInteger(id) && id > 0)
+  )];
 
-  if (
-    projectIds.length === 0 ||
-    projectIds.some((id) => !Number.isInteger(id) || id <= 0)
-  ) {
-    setError("Please select at least one valid project from the Resell page.");
+  console.log("Selected IDs from context:", selectedIds);
+  console.log("Valid project IDs:", projectIds);
+
+  if (projectIds.length === 0) {
+    setError(
+      "Please select at least one project from the Resell page."
+    );
     return;
   }
 
@@ -59,8 +67,7 @@ const handleSubmit = (event) => {
     selectedProjectIds: projectIds,
   };
 
-  console.log("Selected IDs:", selectedIds);
-  console.log("Registration payload:", details);
+  console.log("Final registration payload:", details);
 
   mutation.mutate(details);
 };
