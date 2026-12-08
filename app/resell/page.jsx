@@ -58,7 +58,7 @@ export default function ResellCatalogSelectPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <Image
-                      src={project.logoUrl || project.logo || "/GII.jpeg"}
+                      src={project.logoUrl || project.logo || "/GII.png"}
                       alt={project.name}
                       className="h-11 w-11 rounded-lg border border-white/10 object-cover bg-slate-950"
                     />

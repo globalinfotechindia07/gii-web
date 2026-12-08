@@ -5,9 +5,7 @@ import Head from "next/head"; // ✅ ADD THIS
 import { motion } from "framer-motion";
 import { BrainCircuit, Target, ShieldCheck } from "lucide-react";
 
-function About() {
-
-  const fadeInUp = {
+const fadeInUp = {
     hidden: { opacity: 0, y: 30 },
     visible: {
       opacity: 1,
@@ -34,6 +32,8 @@ function About() {
       </p>
     </motion.div>
   );
+
+function About() {
 
   return (
     <>

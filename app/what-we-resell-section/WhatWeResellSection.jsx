@@ -165,7 +165,7 @@ export default function WhatWeResellSection() {
                   <div className="flex items-start gap-4">
                     <div
                      className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br p-0.5 shadow-md ${accentClass}`}>
-                      <Image src={project.logoUrl || project.logo || "/GII.jpeg"} alt={project.name  || "Project logo"}
+                      <Image src={project.logoUrl || project.logo || "/GII.png"} alt={project.name  || "Project logo"}
                       width={48}
                       height={48}
                       className="h-full w-full rounded-[10px] bg-slate-950 object-cover transition-transform duration-500 ease-out group-hover:scale-110"
