@@ -1,8 +1,9 @@
-import Footer from "./components/Footer";
-import Header from "./components/Header";
+﻿import SiteChrome from "./components/SiteChrome";
+
 import "./globals.css";
 import type { Metadata } from "next";
 import Script from "next/script";
+import Providers from "./providers";
 
 export const metadata: Metadata = {
   title: "GII Web",
@@ -10,13 +11,13 @@ export const metadata: Metadata = {
   description:
     "GII Web is a platform for sharing and discovering web development resources.",
 
-  // ✅ Google Verification
+  // Google Search Console verification
   verification: {
     google: "wmN2wfP3S-R0AANiexObbTM64phtj3cPI-wDk2IaEkI",
   },
 
   icons: {
-    icon: "/favicon.png",
+    icon: "/favicon.ico",
   },
 };
 
@@ -28,8 +29,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <Providers>
 
-        {/* ✅ JSON-LD Structured Data for SEO */}
+        {/* âœ… JSON-LD Structured Data for SEO */}
         <Script
           id="site-navigation-schema"
           type="application/ld+json"
@@ -74,10 +76,12 @@ export default function RootLayout({
           }}
         />
 
-        <Header />
-        {children}
-        <Footer />
+        <SiteChrome>{children}</SiteChrome>
+        </Providers>
       </body>
     </html>
   );
 }
+
+
+

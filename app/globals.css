@@ -5,12 +5,17 @@
   --foreground: #171717;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
 }
+
+* {
+  box-sizing: border-box;
+}
+
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -34,6 +39,7 @@ h2{
   text-align: center;
 
   background: linear-gradient(90deg, #ffffff 0%, #5FA8FF 45%, #9B6DFF 100%);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -51,3 +57,47 @@ h2{
 
 
 
+
+.portal-content h2 {
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  background: none;
+  background-clip: border-box;
+  -webkit-background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* Light theme normalization for Admin & Reseller portals */
+.portal-content {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+.portal-content :is(.bg-slate-900, .bg-slate-900\/80, .bg-slate-900\/75, .bg-slate-900\/70, .bg-slate-900\/65, .bg-slate-950, .bg-slate-950\/90, .bg-slate-950\/85, .bg-slate-950\/80, .bg-slate-950\/70, .bg-slate-950\/60, .bg-slate-950\/55, .bg-slate-950\/50, .bg-slate-950\/40, .bg-slate-950\/30) {
+  background-color: #ffffff;
+}
+
+.portal-content :is(.border-white\/10, .border-white\/\[0\.08\], .border-white\/\[0\.07\], .border-white\/\[0\.06\], .border-white\/15, .border-white\/12) {
+  border-color: #e2e8f0;
+}
+
+.portal-content :is(.text-white, .text-slate-100, .text-slate-200) {
+  color: #0f172a;
+}
+
+.portal-content :is(.text-slate-300, .text-slate-400) {
+  color: #475569;
+}
+
+.portal-content :is(.portal-primary-btn, .portal-brand-badge, .bg-blue-600) {
+  color: #ffffff;
+}
+
+.portal-content :is(input, select, textarea) {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}

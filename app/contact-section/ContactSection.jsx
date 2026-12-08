@@ -1,13 +1,26 @@
-"use client";
+﻿"use client";
 
 import React from 'react';
-import Head from "next/head"; // ✅ ADD THIS
+import Head from "next/head"; // âœ… ADD THIS
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { useMutation } from "@tanstack/react-query";
+import { submitContactForm } from "../../services";
 
 const ContactSection = () => {
+  const contactMutation = useMutation({ mutationFn: submitContactForm });
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    contactMutation.mutate(
+      { name: formData.get("name"), email: formData.get("email"), subject: formData.get("subject"), message: formData.get("message") },
+      { onSuccess: () => form.reset() }
+    );
+  };
   return (
     <>
-      {/* ✅ SEO META TAGS */}
+      {/* âœ… SEO META TAGS */}
       <Head>
         <title>Contact Global Infotech India | Web & Software Development Company</title>
 
@@ -26,7 +39,7 @@ const ContactSection = () => {
         <div className="container mx-auto">
           
           <div className="text-center mb-12">
-            {/* ✅ H1 for SEO */}
+            {/* âœ… H1 for SEO */}
             <h1 className="text-3xl sm:text-4xl font-bold mb-4">
               Contact Global Infotech India
             </h1>
@@ -48,8 +61,8 @@ const ContactSection = () => {
                   <h3 className="font-semibold text-lg mb-2">Address</h3>
                   <p className="text-gray-400">
                     Global Infotech India Pvt. Ltd.<br />
-                    1st Floor, Tech Park<br />
-                    Mumbai, Maharashtra - 400001
+                    Shantiniketan Society, Pratap Nagar,<br />
+                    Nagpur, Maharashtra 440022 
                   </p>
                 </div>
               </div>
@@ -58,7 +71,7 @@ const ContactSection = () => {
                 <Phone className="text-blue-400 flex-shrink-0" size={24} />
                 <div>
                   <h3 className="font-semibold text-lg mb-2">Phone</h3>
-                  <p className="text-gray-400">+91 1234567890</p>
+                  <p className="text-gray-400">+91 8788610181</p>
                 </div>
               </div>
 
@@ -66,7 +79,7 @@ const ContactSection = () => {
                 <Mail className="text-blue-400 flex-shrink-0" size={24} />
                 <div>
                   <h3 className="font-semibold text-lg mb-2">Email</h3>
-                  <p className="text-gray-400">info@globalinfotech.com</p>
+                  <p className="text-gray-400">info@globalinfotechindia.com</p>
                 </div>
               </div>
 
@@ -74,23 +87,25 @@ const ContactSection = () => {
                 <Clock className="text-blue-400 flex-shrink-0" size={24} />
                 <div>
                   <h3 className="font-semibold text-lg mb-2">Business Hours</h3>
-                  <p className="text-gray-400">Monday - Friday: 9:00 AM - 6:00 PM</p>
-                  <p className="text-gray-400">Saturday: 10:00 AM - 4:00 PM</p>
+                  <p className="text-gray-400">Monday - Friday: 9:00 AM - 7:00 PM</p>
+                  <p className="text-gray-400">Saturday: 9:00 AM - 5:00 PM</p>
                 </div>
               </div>
 
             </div>
 
             {/* Contact Form */}
-            <form className="space-y-4">
-              <input type="text" placeholder="Your Name" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white" />
-              <input type="email" placeholder="Your Email" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white" />
-              <input type="text" placeholder="Subject" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white" />
-              <textarea rows="5" placeholder="Your Message" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white"></textarea>
+            <form className="space-y-4" onSubmit={handleSubmit}>
+              <input name="name" required type="text" placeholder="Your Name" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white" />
+              <input name="email" required type="email" placeholder="Your Email" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white" />
+              <input name="subject" required type="text" placeholder="Subject" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white" />
+              <textarea name="message" required rows="5" placeholder="Your Message" className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white"></textarea>
               
-              <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition">
-                Send Message
+              <button disabled={contactMutation.isPending} className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-3 px-6 rounded-lg transition">
+                {contactMutation.isPending ? "Sending..." : "Send Message"}
               </button>
+              {contactMutation.isSuccess && <p role="status" className="text-green-400">Your message has been sent.</p>}
+              {contactMutation.isError && <p role="alert" className="text-red-400">{contactMutation.error?.response?.data?.message || "Unable to send your message. Please try again."}</p>}
             </form>
 
           </div>
@@ -101,3 +116,4 @@ const ContactSection = () => {
 };
 
 export default ContactSection;
+
