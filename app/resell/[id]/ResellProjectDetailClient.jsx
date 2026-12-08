@@ -267,8 +267,8 @@ export default function ResellProjectDetailClient({ id }) {
                 <Image
                   src={getSafeImageSrc(project.logoUrl || project.logo)}
                   alt={project.name || "Project"}
-                  width={48}
-                  height={48}
+                  width={120}
+                  height={120}
                   className="h-full w-full rounded-lg object-contain"
                   onError={(e) => {
                     e.currentTarget.style.display = "none";

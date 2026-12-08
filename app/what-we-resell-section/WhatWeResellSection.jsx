@@ -123,7 +123,7 @@ export default function WhatWeResellSection() {
             </p>
 
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              What We Resell
+              Our Products and Services
             </h2>
           </div>
 
@@ -166,10 +166,9 @@ export default function WhatWeResellSection() {
                     <div
                      className={`relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br p-0.5 shadow-md ${accentClass}`}>
                       <Image src={project.logoUrl || project.logo || "/GII.png"} alt={project.name  || "Project logo"}
-                      width={48}
-                      height={48}
-                      className="h-full w-full rounded-[10px] bg-slate-950 object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-                      />
+                      width={120}
+                      height={120}
+                      className="h-full w-full rounded-[10px] bg-slate-950 object-cover transition-transform duration-500 ease-out group-hover:scale-110"/>
                     </div>
 
                     <div className="min-w-0 flex-1">

@@ -60,6 +60,8 @@ export default function ResellCatalogSelectPage() {
                     <Image
                       src={project.logoUrl || project.logo || "/GII.png"}
                       alt={project.name}
+                       width={120}
+                       height={120}
                       className="h-11 w-11 rounded-lg border border-white/10 object-cover bg-slate-950"
                     />
                     <div className="min-w-0">

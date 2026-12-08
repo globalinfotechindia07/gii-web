@@ -1,30 +1,48 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+
 import {
   verifyResellerOtp,
   resendResellerOtp,
 } from "../../../services";
 
-export default function VerifyRegistrationPage() {
-  const [email, setEmail] = useState("");
+function VerifyRegistrationContent() {
+  const searchParams = useSearchParams();
+
+  // Read email directly from URL; no useEffect needed.
+  const email = (searchParams.get("email") || "").trim().toLowerCase();
+
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [devOtp, setDevOtp] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
   const [verified, setVerified] = useState(false);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setEmail(params.get("email") || "");
-  }, []);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
+  // Resend OTP countdown
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+
+    const timer = setInterval(() => {
+      setResendCooldown((current) =>
+        current <= 1 ? 0 : current - 1
+      );
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
+
+  // Verify OTP
   const handleVerify = async (e) => {
     e.preventDefault();
+
     setError("");
     setMessage("");
 
@@ -41,49 +59,69 @@ export default function VerifyRegistrationPage() {
     try {
       setLoading(true);
 
-      const data = await verifyResellerOtp({ email, otp });
+      const data = await verifyResellerOtp({
+        email,
+        otp,
+      });
 
       setVerified(true);
-      setMessage(data.message);
+      setMessage(data.message || "Your email has been verified.");
       setOtp("");
     } catch (err) {
       setError(
-        err.response?.data?.message || "OTP verification failed."
+        err.response?.data?.message ||
+          "OTP verification failed. Please try again."
       );
     } finally {
       setLoading(false);
     }
   };
 
+  // Resend OTP
   const handleResend = async () => {
     setError("");
     setMessage("");
+
+    if (!email) {
+      setError("Email address is missing.");
+      return;
+    }
+
+    if (resendCooldown > 0) return;
 
     try {
       setResending(true);
 
       const data = await resendResellerOtp({ email });
 
-      setMessage(data.message || "A new OTP has been sent.");
-
-      // Development testing only.
-      if (data.devOtp) {
-        setDevOtp(String(data.devOtp));
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Unable to resend OTP."
+      setMessage(
+        data.message || "If your account is unverified, a new OTP has been sent."
       );
+
+      setOtp("");
+      setResendCooldown(60);
+    } catch (err) {
+      const status = err.response?.status;
+      const errorMessage =
+        err.response?.data?.message || "Unable to resend OTP.";
+
+      setError(errorMessage);
+
+      // Backend enforces a 60-second resend gap.
+      if (status === 429) {
+        setResendCooldown(60);
+      }
     } finally {
       setResending(false);
     }
   };
 
+  // Verified success screen
   if (verified) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
         <section className="w-full max-w-md rounded-2xl border border-green-500/20 bg-slate-900 p-8 text-center shadow-xl">
-          <div className="mb-4 text-5xl">✓</div>
+          <div className="mb-4 text-5xl text-green-400">✓</div>
 
           <h1 className="mb-3 text-2xl font-bold text-green-400">
             Email Verified!
@@ -109,9 +147,11 @@ export default function VerifyRegistrationPage() {
     );
   }
 
+  // OTP verification screen
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-16 text-white">
       <section className="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl sm:p-8">
+
         <div className="mb-5 text-center">
           <div className="mb-4 text-4xl">✉️</div>
 
@@ -124,9 +164,15 @@ export default function VerifyRegistrationPage() {
           </p>
 
           <p className="mt-2 break-all text-sm font-semibold text-blue-400">
-            {email || "Loading email..."}
+            {email || "Email address missing"}
           </p>
         </div>
+
+        {!email && (
+          <div className="mb-4 rounded-lg bg-red-950/60 p-3 text-sm text-red-300">
+            Email address is missing. Please register again.
+          </div>
+        )}
 
         <form onSubmit={handleVerify}>
           <label className="mb-2 block text-sm text-slate-300">
@@ -140,7 +186,9 @@ export default function VerifyRegistrationPage() {
             maxLength={6}
             value={otp}
             onChange={(e) =>
-              setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+              setOtp(
+                e.target.value.replace(/\D/g, "").slice(0, 6)
+              )
             }
             placeholder="Enter 6-digit OTP"
             className="mb-4 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-center text-xl tracking-[0.5em] text-white outline-none focus:border-blue-400"
@@ -148,26 +196,26 @@ export default function VerifyRegistrationPage() {
           />
 
           {error && (
-            <p className="mb-4 rounded-lg bg-red-950/60 p-3 text-sm text-red-300">
+            <p
+              role="alert"
+              className="mb-4 rounded-lg bg-red-950/60 p-3 text-sm text-red-300"
+            >
               {error}
             </p>
           )}
 
           {message && (
-            <p className="mb-4 rounded-lg bg-green-950/60 p-3 text-sm text-green-300">
+            <p
+              role="status"
+              className="mb-4 rounded-lg bg-green-950/60 p-3 text-sm text-green-300"
+            >
               {message}
-            </p>
-          )}
-
-          {devOtp && (
-            <p className="mb-4 rounded-lg bg-yellow-950/50 p-3 text-sm text-yellow-300">
-              Development OTP: {devOtp}
             </p>
           )}
 
           <button
             type="submit"
-            disabled={loading || !email}
+            disabled={loading || !email || otp.length !== 6}
             className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold hover:bg-blue-500 disabled:opacity-60"
           >
             {loading ? "Verifying..." : "Verify OTP"}
@@ -182,19 +230,43 @@ export default function VerifyRegistrationPage() {
           <button
             type="button"
             onClick={handleResend}
-            disabled={resending || !email}
-            className="text-sm font-semibold text-blue-400 hover:underline disabled:opacity-50"
+            disabled={
+              resending || !email || resendCooldown > 0
+            }
+            className="text-sm font-semibold text-blue-400 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {resending ? "Sending..." : "Resend OTP"}
+            {resending
+              ? "Sending..."
+              : resendCooldown > 0
+                ? `Resend OTP in ${resendCooldown}s`
+                : "Resend OTP"}
           </button>
         </div>
 
         <p className="mt-6 text-center text-sm text-slate-400">
-          <Link href="/register" className="text-blue-400 hover:underline">
+          <Link
+            href="/register"
+            className="text-blue-400 hover:underline"
+          >
             Back to Registration
           </Link>
         </p>
+
       </section>
     </main>
+  );
+}
+
+export default function VerifyRegistrationPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+          Loading verification page...
+        </main>
+      }
+    >
+      <VerifyRegistrationContent />
+    </Suspense>
   );
 }

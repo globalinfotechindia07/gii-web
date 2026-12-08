@@ -2,10 +2,10 @@ import React from "react";
 import HeroSection from "./hero-section/HeroSection";
 import ServicesSection from "./services-section/ServicesSection";
 import WhatWeResellSection from "./what-we-resell-section/WhatWeResellSection";
-import ProductsSection from "./products-section/ProductsSection";
+//import ProductsSection from "./products-section/ProductsSection";
 import ClientsSection from "./clients-section/ClientsSection";
 import PartnersSection from "./partners-section/PartnersSection";
-import ContactSection from "./contact-section/ContactSection";
+//import ContactSection from "./contact-section/ContactSection";
 import Connect from "./connect/Connect";
 import WhyChooseUsHeader from "./why-choose-us/WhyChooseUsHeader";
 import WhyChooseUsCards from "./why-choose-us/WhyChooseUsCards";
@@ -18,7 +18,7 @@ function page() {
       <HeroSection />
       <ServicesSection />
       <WhatWeResellSection />
-      <ProductsSection />
+      {/* <ProductsSection /> */}
       <WhyChooseUsHeader />
       <WhyChooseUsCards />
       <ClientsSection />

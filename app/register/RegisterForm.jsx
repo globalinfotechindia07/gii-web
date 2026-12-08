@@ -30,10 +30,21 @@ export default function RegisterForm() {
   },
 
   onError: (err) => {
-    setError(
-      err.response?.data?.message ||
-        "Registration failed. Please try again."
+  const response = err.response?.data;
+
+  if (response?.code === "EMAIL_NOT_VERIFIED") {
+    const email = mutation.variables?.email;
+
+    router.push(
+      `/register/verify?email=${encodeURIComponent(email)}`
     );
+
+    return;
+  }
+
+  setError(
+    response?.message || "Registration failed. Please try again."
+  );
   },
   });
 
@@ -66,8 +77,6 @@ const handleSubmit = (event) => {
     ...Object.fromEntries(values.entries()),
     selectedProjectIds: projectIds,
   };
-
-  console.log("Final registration payload:", details);
 
   mutation.mutate(details);
 };
