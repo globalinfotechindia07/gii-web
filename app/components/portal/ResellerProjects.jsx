@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -578,6 +578,47 @@ function ProjectDetails({ item, credentials, setCredentials }) {
         {item?.description || "No description provided."}
       </p>
 
+      {item?.highlightsHtml && (
+        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-800 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-bold [&_h3]:mb-1.5 [&_h3]:text-sm [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_a]:text-blue-600 [&_a]:underline">
+          <div dangerouslySetInnerHTML={{ __html: item.highlightsHtml }} />
+        </div>
+      )}
+
+      {item?.notes && (
+        <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-sm text-slate-800">
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-700">Project Notes</p>
+          <p className="mt-1 whitespace-pre-wrap">{item.notes}</p>
+        </div>
+      )}
+
+      {Array.isArray(item?.urls) && item.urls.length > 0 && (
+        <div className="mt-6 border-t border-white/10 pt-5">
+          <SectionTitle>Project URLs</SectionTitle>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {item.urls.map((u, idx) => (
+              <a
+                key={`${u.url}-${idx}`}
+                href={u.url}
+                target="_blank"
+                rel="noreferrer"
+                className="block rounded-xl border border-slate-200 bg-white p-3 text-sm transition hover:border-blue-400"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-900">{u.label}</span>
+                  {u.type && (
+                    <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-blue-700">
+                      {u.type}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 truncate text-xs text-blue-600 underline">{u.url}</p>
+                {u.note && <p className="mt-1 text-xs text-slate-500">{u.note}</p>}
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
       {item?.demoUrl && (
         <a
           href={item.demoUrl}
@@ -665,20 +706,27 @@ function ProjectDetails({ item, credentials, setCredentials }) {
                     </div>
 
                     <div className="rounded-lg bg-slate-900/70 px-3 py-2">
-                      <p className="text-[11px] uppercase tracking-wider text-slate-500">Testing URL</p>
-                      {cred.testingUrl ? (
+                      <p className="text-[11px] uppercase tracking-wider text-slate-500">Login URL</p>
+                      {(cred.url || cred.testingUrl) ? (
                         <a
-                          className="mt-0.5 block break-all text-sm text-blue-300 underline"
-                          href={cred.testingUrl}
+                          className="mt-0.5 block break-all text-sm text-blue-600 underline"
+                          href={cred.url || cred.testingUrl}
                           target="_blank"
                           rel="noreferrer"
                         >
-                          {cred.testingUrl}
+                          {cred.url || cred.testingUrl}
                         </a>
                       ) : (
-                        <p className="mt-0.5 text-sm text-white">—</p>
+                        <p className="mt-0.5 text-sm text-slate-700">—</p>
                       )}
                     </div>
+
+                    {cred.note && (
+                      <div className="rounded-lg bg-slate-900/70 px-3 py-2">
+                        <p className="text-[11px] uppercase tracking-wider text-slate-500">Note</p>
+                        <p className="mt-0.5 text-xs text-slate-700">{cred.note}</p>
+                      </div>
+                    )}
 
                     <CredentialField
                       label="Username"

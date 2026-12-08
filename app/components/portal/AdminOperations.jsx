@@ -86,9 +86,6 @@ function SettingsPage() {
     {query.isPending ? <Loading /> : query.isError ? <ErrorText error={query.error} /> : <Panel className="w-full lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl">
       <div className="space-y-5 sm:space-y-6">
         <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
-          <label className="flex items-start justify-between gap-3 text-sm text-slate-200 sm:items-center sm:gap-4">Allow Admins to approve reseller applications
-            <input type="checkbox" checked={settings.admin_can_approve === "true"} disabled={!canManage} onChange={(e) => set("admin_can_approve", e.target.checked ? "true" : "false")} className="h-5 w-5 shrink-0 accent-blue-500 sm:h-4 sm:w-4" />
-          </label>
           <label className="flex items-start justify-between gap-3 text-sm text-slate-200 sm:items-center sm:gap-4">Notify staff when a reseller adds a lead
             <input type="checkbox" checked={settings.notify_admin_new_lead === "true"} disabled={!canManage} onChange={(e) => set("notify_admin_new_lead", e.target.checked ? "true" : "false")} className="h-5 w-5 shrink-0 accent-blue-500 sm:h-4 sm:w-4" />
           </label>

@@ -106,6 +106,7 @@ export default function ResellProjectDetailClient({ id }) {
     useResellSelection();
 
   const [showMoreProjects, setShowMoreProjects] = useState(false);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   const projectId = Number(id);
 
@@ -235,9 +236,9 @@ export default function ResellProjectDetailClient({ id }) {
   };
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-[#030712] py-8 text-white sm:py-12 lg:py-14">
+    <main className="min-h-screen w-full overflow-x-hidden bg-[#030712] pb-16 pt-24 text-white sm:pt-28 lg:pt-32">
 
-      <div className="w-full max-w-none px-4 sm:px-6 lg:px-10 xl:px-14">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
 
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
@@ -279,13 +280,40 @@ export default function ResellProjectDetailClient({ id }) {
 
               <div className="min-w-0">
 
-                <p className="truncate text-xs font-bold uppercase tracking-widest text-blue-400">
-                  {project.subHeading || "Project Details"}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate text-xs font-bold uppercase tracking-widest text-blue-400">
+                    {project.subHeading || "Project Details"}
+                  </p>
+                  {project.categoryName && (
+                    <span className="rounded-full border border-blue-400/30 bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-blue-200">
+                      {project.categoryName}
+                    </span>
+                  )}
+                </div>
 
                 <h1 className="mt-1 break-words text-xl font-bold text-white sm:text-2xl lg:text-3xl">
                   {project.name || "Project"}
                 </h1>
+
+                {(project.targetAudience || project.techStack || project.pricingModel) && (
+                  <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-slate-300">
+                    {project.targetAudience && (
+                      <span className="rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1">
+                        Audience: <strong className="text-white">{project.targetAudience}</strong>
+                      </span>
+                    )}
+                    {project.techStack && (
+                      <span className="rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1">
+                        Tech: <strong className="text-white">{project.techStack}</strong>
+                      </span>
+                    )}
+                    {project.pricingModel && (
+                      <span className="rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1">
+                        Pricing: <strong className="text-white">{project.pricingModel}</strong>
+                      </span>
+                    )}
+                  </div>
+                )}
 
               </div>
 
@@ -323,6 +351,49 @@ export default function ResellProjectDetailClient({ id }) {
 
             <div className="min-w-0 space-y-6 lg:col-span-8">
 
+              {Array.isArray(project.images) && project.images.length > 0 && (
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    Project Gallery
+                  </h2>
+                  <div className="mt-3 overflow-hidden rounded-xl border border-white/10 bg-slate-950">
+                    <Image
+                      src={getSafeImageSrc(project.images[activeImageIdx]?.url || project.images[0].url)}
+                      alt={project.images[activeImageIdx]?.title || project.name || "Project screenshot"}
+                      width={1200}
+                      height={675}
+                      unoptimized
+                      className="max-h-[400px] w-full object-contain"
+                    />
+                  </div>
+                  {project.images.length > 1 && (
+                    <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1">
+                      {project.images.map((img, idx) => (
+                        <button
+                          key={img.id || idx}
+                          type="button"
+                          onClick={() => setActiveImageIdx(idx)}
+                          className={`relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border transition ${
+                            idx === activeImageIdx
+                              ? "border-blue-400 ring-2 ring-blue-400/30"
+                              : "border-white/10 opacity-70 hover:opacity-100"
+                          }`}
+                        >
+                          <Image
+                            src={getSafeImageSrc(img.url)}
+                            alt={img.title || `Screenshot ${idx + 1}`}
+                            width={160}
+                            height={100}
+                            unoptimized
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div>
 
                 <h2 className="text-base font-semibold text-white">
@@ -334,6 +405,29 @@ export default function ResellProjectDetailClient({ id }) {
                 </p>
 
               </div>
+
+              {project.highlightsHtml && (
+                <div>
+                  <h2 className="text-base font-semibold text-white">
+                    Key Points & Highlights
+                  </h2>
+                  <div
+                    className="mt-3 rounded-xl border border-white/10 bg-slate-950/60 p-4 text-sm leading-relaxed text-slate-200 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-white [&_h3]:mb-1.5 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-blue-300 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_a]:text-blue-400 [&_a]:underline"
+                    dangerouslySetInnerHTML={{ __html: project.highlightsHtml }}
+                  />
+                </div>
+              )}
+
+              {project.notes && (
+                <div className="rounded-xl border border-blue-500/20 bg-blue-950/25 p-4">
+                  <h2 className="text-sm font-semibold text-blue-300">
+                    Important Notes
+                  </h2>
+                  <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">
+                    {project.notes}
+                  </p>
+                </div>
+              )}
 
               {Array.isArray(project.highlights) &&
                 project.highlights.length > 0 && (
@@ -371,39 +465,56 @@ export default function ResellProjectDetailClient({ id }) {
 
             </div>
 
-            <div className="min-w-0 rounded-xl border border-white/10 bg-slate-950/80 p-4 sm:p-5 lg:col-span-4">
+            <div className="min-w-0 h-fit rounded-2xl border border-white/10 bg-slate-950/85 p-5 shadow-lg sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
 
-              <h2 className="text-base font-semibold text-white">
-                Brochure & Resources
+              <h2 className="text-base font-bold text-white">
+                Brochure, Demo & Resources
               </h2>
 
-              <div className="mt-3 space-y-2.5">
-
-                {project.brochureUrl && (
-
-                  <a
-                    href={project.brochureUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex w-full items-center justify-center rounded-lg border border-blue-500/40 bg-blue-950/30 px-4 py-2.5 text-sm font-medium text-blue-300 transition hover:bg-blue-950/50"
-                  >
-                    Download / View Brochure
-                  </a>
-
-                )}
+              <div className="mt-4 space-y-3">
 
                 {project.demoUrl && (
-
                   <a
                     href={project.demoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex w-full items-center justify-center rounded-lg border border-white/15 bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-blue-400"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500"
                   >
-                    Open Live Demo
+                    <span>Open Live Demo</span>
+                    <span aria-hidden="true">↗</span>
                   </a>
-
                 )}
+
+                {project.brochureUrl && (
+                  <a
+                    href={project.brochureUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex w-full items-center justify-center rounded-xl border border-blue-500/40 bg-blue-950/40 px-4 py-2.5 text-sm font-semibold text-blue-300 transition hover:bg-blue-950/60"
+                  >
+                    Download / View Brochure
+                  </a>
+                )}
+
+                {(project.urls || []).map((u, idx) => (
+                  <a
+                    key={`${u.url}-${idx}`}
+                    href={u.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block rounded-lg border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm transition hover:border-blue-400"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-white">{u.label}</span>
+                      {u.type && (
+                        <span className="rounded bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-blue-300">
+                          {u.type}
+                        </span>
+                      )}
+                    </div>
+                    {u.note && <p className="mt-1 text-xs text-slate-400">{u.note}</p>}
+                  </a>
+                ))}
 
                 {(project.documents || []).map((doc) => (
 
@@ -435,6 +546,7 @@ export default function ResellProjectDetailClient({ id }) {
 
                 {!project.brochureUrl &&
                   !project.demoUrl &&
+                  !(project.urls || []).length &&
                   !(project.documents || []).length && (
 
                     <p className="text-xs leading-6 text-slate-400">
