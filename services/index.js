@@ -95,16 +95,37 @@ export const updatePortfolioProject = async ({ id, ...payload }) =>
 export const deletePortfolioProject = async (id) =>
   (await apiClient.delete(`/portfolio/admin/${id}`)).data;
 
+
+
 export const uploadPortfolioImage = async (file) => {
+  if (!(file instanceof File)) {
+    throw new Error("Please select a valid image file.");
+  }
+
   const formData = new FormData();
   formData.append("image", file);
 
-  const response = await apiClient.post(
-    "/portfolio/admin/upload",
-    formData
-  );
+  try {
+    const response = await apiClient.post(
+      "/portfolio/admin/upload",
+      formData,
+      {
+        headers: {
+          "Content-Type": undefined,
+        },
+      }
+    );
 
-  return response.data;
+    console.log("Portfolio upload response:", response.data);
+
+    return response.data;
+  } catch (error) {
+    console.error("Upload status:", error.response?.status);
+    console.error("Upload response:", error.response?.data);
+    console.error("Upload error:", error.message);
+
+    throw error;
+  }
 };
 
 
