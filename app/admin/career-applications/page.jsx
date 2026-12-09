@@ -176,7 +176,7 @@ export default function CareerApplicationsPage() {
                             <label className="block text-xs text-gray-400">
                                 HR Email
                                 <input
-                                    type="email"
+                                    type="text"
                                     value={emailSettings.HR_EMAIL}
                                     onChange={(e) => setEmailSettings({ ...emailSettings, HR_EMAIL: e.target.value })}
                                     className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm text-white"
