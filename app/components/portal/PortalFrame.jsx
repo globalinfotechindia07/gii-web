@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
@@ -25,6 +25,8 @@ const adminNav = [
   ["Documents & Resources", "/admin/documents", FileText],
   ["Sales Management", "/admin/sales", WalletCards],
   ["Reports & Analytics", "/admin/reports", ChartNoAxesCombined],
+  ["Careers Management", "/admin/careers", Briefcase],
+  ["Career Applications", "/admin/career-applications", FileText],
   ["Admin Management", "/admin/admins", UserCog],
   ["Notifications", "/admin/notifications", Bell],
   ["Settings", "/admin/settings", Settings],
