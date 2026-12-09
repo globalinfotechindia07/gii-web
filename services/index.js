@@ -58,8 +58,8 @@ export const getAdminDashboardSummary = async () => (await apiClient.get("/repor
 export const getResellerDashboard = async () => (await apiClient.get("/reseller/dashboard")).data;
 export const getResellerProfile = async () => (await apiClient.get("/reseller/profile")).data.profile;
 export const updateResellerProfile = async (profile) => (await apiClient.put("/reseller/profile", profile)).data.profile;
-export const apiUpload = async (path, formData) => (await apiClient.post(path, formData, { headers: {"Content-Type": "multipart/form-data",},})).data;
-export const apiUploadPut = async (path, formData) => (await apiClient.put(path, formData, { headers: {"Content-Type": "multipart/form-data",},})).data;
+export const apiUpload = async (path, formData) => (await apiClient.post(path, formData, { headers: { "Content-Type": "multipart/form-data", }, })).data;
+export const apiUploadPut = async (path, formData) => (await apiClient.put(path, formData, { headers: { "Content-Type": "multipart/form-data", }, })).data;
 export const downloadFile = async (path, filename) => {
   const response = await apiClient.get(path, { responseType: "blob" });
   const url = URL.createObjectURL(response.data);
@@ -72,3 +72,6 @@ export const downloadFile = async (path, filename) => {
   URL.revokeObjectURL(url);
 };
 export const submitContactForm = async (contactDetails) => (await apiClient.post("/contact", contactDetails)).data;
+// Contact Settings API
+export const getContactSettings = async () =>
+  (await apiClient.get("/contact/settings")).data;
