@@ -153,3 +153,56 @@ export const getPortfolioImageUrl = (image) => {
   return image;
 };
 
+
+export const getTeamMembers = async () =>
+  (await apiClient.get("/team/admin")).data;
+
+export const getPublicLeadership = async () =>
+  (await apiClient.get("/team/leadership")).data;
+
+export const getPublicExperts = async () =>
+  (await apiClient.get("/team/experts")).data;
+
+export const addTeamMember = async (payload) =>
+  (await apiClient.post("/team/admin", payload)).data;
+
+export const updateTeamMember = async ({ id, ...payload }) =>
+  (await apiClient.put(`/team/admin/${id}`, payload)).data;
+
+export const deleteTeamMember = async (id) =>
+  (await apiClient.delete(`/team/admin/${id}`)).data;
+
+export const uploadTeamImage = async (file) => {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const response = await apiClient.post(
+    "/team/admin/upload",
+    formData,
+    {
+      headers: {
+        "Content-Type": undefined,
+      },
+    }
+  );
+
+  return response.data;
+};
+
+export const getTeamImageUrl = (image) => {
+  if (!image) return "";
+
+  if (/^https?:\/\//i.test(image)) return image;
+
+  const baseURL =
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.NEXT_PUBLIC_BASE_URL ||
+    "";
+
+  const backendOrigin = baseURL.replace(/\/api\/?$/, "");
+
+  return image.startsWith("/uploads/")
+    ? `${backendOrigin}${image}`
+    : image;
+};
+

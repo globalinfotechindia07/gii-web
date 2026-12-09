@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Activity, Bell, BellRing, Briefcase, ChartNoAxesCombined, ChevronDown, FileText, FolderKanban,
   LayoutDashboard, LogOut, Menu, MessageSquare, Package, Settings, Tags, UserRound, Users,
-  WalletCards, CalendarClock, Store, UserCog, UserCheck, X, Check, MapPin,
+  WalletCards, CalendarClock, Store, UserCog, UserCheck, X, Check, MapPin
 } from "lucide-react";
 import { apiGet, apiPatch, getCurrentUser, logout } from "../../../services";
 
@@ -36,6 +36,7 @@ const adminNav = [
   ["Career Applications", "/admin/career-applications", FileText],
   ["Contact Settings", "/admin/contact-settings", MapPin],
   ["Portfolio Management", "/admin/portfolio", FolderKanban],
+  ["Team Management", "/admin/team", Users],
   ["Admin Management", "/admin/admins", UserCog],
   ["Notifications", "/admin/notifications", Bell],
   ["Settings", "/admin/settings", Settings],
