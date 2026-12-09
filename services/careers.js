@@ -101,6 +101,18 @@ export const deleteCareerApplication = (id) =>
         headers: getAdminHeaders(),
     });
 
+export const getCareerEmailSettings = () =>
+    careersRequest("/admin/email-settings", {
+        headers: getAdminHeaders(),
+    });
+
+export const updateCareerEmailSettings = (data) =>
+    careersRequest("/admin/email-settings", {
+        method: "PUT",
+        headers: getAdminHeaders(),
+        body: JSON.stringify(data),
+    });
+
 // IMPORTANT:
 // Connect this to your existing GII token storage if
 // your authentication uses Bearer tokens.

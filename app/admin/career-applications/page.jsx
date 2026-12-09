@@ -2,11 +2,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import QuillEditor from "@/app/components/portal/QuillEditor";
 
 import {
     getCareerApplications,
     updateCareerApplicationStatus,
     deleteCareerApplication,
+    getCareerEmailSettings,
+    updateCareerEmailSettings,
 } from "@/services/careers";
 
 const STATUSES = [
@@ -15,7 +18,17 @@ const STATUSES = [
     "Shortlisted",
     "Interview Scheduled",
     "Selected",
+    "Offer Sent",
     "Rejected",
+];
+
+const TEMPLATE_OPTIONS = [
+    ["CAREER_MSG_RECEIVED", "Application Received"],
+    ["CAREER_MSG_SHORTLISTED", "Shortlisted (Next Round)"],
+    ["CAREER_MSG_INTERVIEW", "Interview Scheduled"],
+    ["CAREER_MSG_SELECTED", "Selected"],
+    ["CAREER_MSG_OFFER", "Offer Sent"],
+    ["CAREER_MSG_REJECTED", "Rejected"],
 ];
 
 export default function CareerApplicationsPage() {
@@ -24,6 +37,42 @@ export default function CareerApplicationsPage() {
     const [status, setStatus] = useState("");
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [showEmailSettings, setShowEmailSettings] = useState(false);
+    const [savingSettings, setSavingSettings] = useState(false);
+    const [selectedTemplateKey, setSelectedTemplateKey] = useState("CAREER_MSG_RECEIVED");
+    const [emailSettings, setEmailSettings] = useState({
+        HR_NAME: "",
+        HR_EMAIL: "",
+        COMPANY_NAME: "",
+        CAREER_MSG_RECEIVED: "",
+        CAREER_MSG_SHORTLISTED: "",
+        CAREER_MSG_INTERVIEW: "",
+        CAREER_MSG_SELECTED: "",
+        CAREER_MSG_OFFER: "",
+        CAREER_MSG_REJECTED: "",
+    });
+
+    useEffect(() => {
+        if (!showEmailSettings) return;
+        getCareerEmailSettings()
+            .then((res) => {
+                if (res?.data) setEmailSettings(res.data);
+            })
+            .catch(() => {});
+    }, [showEmailSettings]);
+
+    const handleSaveEmailSettings = async (e) => {
+        e.preventDefault();
+        setSavingSettings(true);
+        try {
+            await updateCareerEmailSettings(emailSettings);
+            setShowEmailSettings(false);
+        } catch (err) {
+            setError(err.message || "Failed to save email settings.");
+        } finally {
+            setSavingSettings(false);
+        }
+    };
     const [selected, setSelected] = useState(null);
 
     const fetchApplications = async () => {
@@ -87,15 +136,113 @@ export default function CareerApplicationsPage() {
         <div className="min-h-screen bg-slate-950 p-6 text-white">
             <div className="mx-auto max-w-7xl">
 
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold">
-                        Career Applications
-                    </h1>
+                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-3xl font-bold">
+                            Career Applications
+                        </h1>
 
-                    <p className="mt-2 text-gray-400">
-                        Manage and review job applicants.
-                    </p>
+                        <p className="mt-2 text-gray-400">
+                            Manage and review job applicants.
+                        </p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setShowEmailSettings((prev) => !prev)}
+                        className="rounded-lg border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/10"
+                    >
+                        {showEmailSettings ? "Close Email & HR Settings" : "Email & HR Settings"}
+                    </button>
                 </div>
+
+                {showEmailSettings && (
+                    <form
+                        onSubmit={handleSaveEmailSettings}
+                        className="mb-8 space-y-4 rounded-2xl border border-white/10 bg-white/5 p-5 sm:p-6"
+                    >
+                        <h2 className="text-lg font-semibold text-white">
+                            HR &amp; Email Message Templates
+                        </h2>
+                        <div className="grid gap-4 md:grid-cols-3">
+                            <label className="block text-xs text-gray-400">
+                                HR Name
+                                <input
+                                    value={emailSettings.HR_NAME}
+                                    onChange={(e) => setEmailSettings({ ...emailSettings, HR_NAME: e.target.value })}
+                                    className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm text-white"
+                                    placeholder="HR Team"
+                                />
+                            </label>
+                            <label className="block text-xs text-gray-400">
+                                HR Email
+                                <input
+                                    type="email"
+                                    value={emailSettings.HR_EMAIL}
+                                    onChange={(e) => setEmailSettings({ ...emailSettings, HR_EMAIL: e.target.value })}
+                                    className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm text-white"
+                                    placeholder="hr@company.com"
+                                />
+                            </label>
+                            <label className="block text-xs text-gray-400">
+                                Company Name
+                                <input
+                                    value={emailSettings.COMPANY_NAME}
+                                    onChange={(e) => setEmailSettings({ ...emailSettings, COMPANY_NAME: e.target.value })}
+                                    className="mt-1 w-full rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm text-white"
+                                    placeholder="Global Infotech India"
+                                />
+                            </label>
+                        </div>
+                        <div className="space-y-3">
+                            <label className="block text-xs font-medium text-slate-600">
+                                Select Email Template
+                                <select
+                                    value={selectedTemplateKey}
+                                    onChange={(e) => setSelectedTemplateKey(e.target.value)}
+                                    className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
+                                >
+                                    {TEMPLATE_OPTIONS.map(([key, label]) => (
+                                        <option key={key} value={key}>
+                                            {label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <div className="block text-xs font-medium text-slate-600">
+                                <span className="mb-1 block">
+                                    {TEMPLATE_OPTIONS.find(([k]) => k === selectedTemplateKey)?.[1]} Message
+                                </span>
+                                <QuillEditor
+                                    key={selectedTemplateKey}
+                                    value={emailSettings[selectedTemplateKey] || ""}
+                                    onChange={(val) =>
+                                        setEmailSettings((prev) => ({
+                                            ...prev,
+                                            [selectedTemplateKey]: val,
+                                        }))
+                                    }
+                                    placeholder="Enter the email message for this stage..."
+                                />
+                            </div>
+                        </div>
+                        <div className="flex justify-end gap-3 pt-2">
+                            <button
+                                type="button"
+                                onClick={() => setShowEmailSettings(false)}
+                                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={savingSettings}
+                                className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60"
+                            >
+                                {savingSettings ? "Saving..." : "Save Email Settings"}
+                            </button>
+                        </div>
+                    </form>
+                )}
 
                 {error && (
                     <p className="mb-4 rounded-lg bg-red-500/10 p-4 text-red-400">
