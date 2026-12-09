@@ -1,10 +1,42 @@
-﻿import axios from "axios";
+import axios from "axios";
 
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL,
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
+
+const emitToast = (message, type = "success") => {
+  if (typeof window === "undefined" || !message) return;
+  window.dispatchEvent(new CustomEvent("gii:toast", { detail: { message, type } }));
+};
+
+apiClient.interceptors.response.use(
+  (response) => {
+    const method = (response.config?.method || "").toLowerCase();
+    const url = response.config?.url || "";
+    if (["post", "put", "patch", "delete"].includes(method) && !url.includes("/auth/") && !url.includes("/notifications/")) {
+      const defaults = {
+        post: "Saved successfully.",
+        put: "Updated successfully.",
+        patch: "Updated successfully.",
+        delete: "Deleted successfully.",
+      };
+      const msg = response.data?.message || defaults[method];
+      if (msg) emitToast(msg, "success");
+    }
+    return response;
+  },
+  (error) => {
+    const method = (error.config?.method || "").toLowerCase();
+    const url = error.config?.url || "";
+    if (["post", "put", "patch", "delete"].includes(method) && !url.includes("/auth/")) {
+      const msg = error?.response?.data?.message || error?.message || "Something went wrong.";
+      emitToast(msg, "error");
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const apiGet = async (path, params) => (await apiClient.get(path, { params })).data;
 export const apiPost = async (path, body) => (await apiClient.post(path, body)).data;

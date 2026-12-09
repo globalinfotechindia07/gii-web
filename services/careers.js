@@ -1,24 +1,28 @@
 
-const API_URL =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+import { apiClient } from "./index";
 
 async function careersRequest(endpoint, options = {}) {
-    const response = await fetch(`${API_URL}/careers${endpoint}`, {
-        ...options,
-        credentials: "include",
-        headers: {
-            "Content-Type": "application/json",
-            ...options.headers,
-        },
-    });
+    try {
+        const response = await apiClient({
+            url: `/careers${endpoint}`,
+            method: options.method || "GET",
+            data: options.body ? JSON.parse(options.body) : undefined,
+            headers: options.headers,
+        });
 
-    const result = await response.json().catch(() => ({}));
+        const result = response.data;
+        if (!result?.success) {
+            throw new Error(result?.message || "Something went wrong.");
+        }
 
-    if (!response.ok || !result.success) {
-        throw new Error(result.message || "Something went wrong.");
+        return result;
+    } catch (error) {
+        const message =
+            error?.response?.data?.message ||
+            error?.message ||
+            "Something went wrong.";
+        throw new Error(message);
     }
-
-    return result;
 }
 
 // Public APIs

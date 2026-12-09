@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { apiGet, apiPatch, apiPost, apiPut } from "../../../services";
 import { Badge, Cell, ErrorText, Loading, Notice, PageHeading, Pager, Panel, Table, buttonClass, inputClass, secondaryButtonClass } from "./ui";
 
@@ -29,6 +30,7 @@ function AdminManagement() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [form, setForm] = useState({ id: null, name: "", email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState(null);
   const query = useQuery({ queryKey: ["admins", page, q, status], queryFn: () => apiGet("/admins", { page, limit: 20, q: q || undefined, isActive: status || undefined }), enabled: canManage });
   const save = useMutation({
@@ -50,7 +52,17 @@ function AdminManagement() {
       <form className="grid gap-3 md:grid-cols-2 xl:grid-cols-4" onSubmit={(event) => { event.preventDefault(); setFormError(null); save.mutate(); }}>
         <input className={inputClass} aria-label="Admin name" placeholder="Full name" required minLength={2} maxLength={100} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
         <input className={inputClass} type="email" aria-label="Admin email" placeholder="Email address" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-        <input className={inputClass} type="password" aria-label="Admin password" placeholder={form.id ? "New password (optional)" : "Password (min. 8 characters)"} minLength={form.id && !form.password ? undefined : 8} required={!form.id} autoComplete="new-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+        <div className="relative">
+          <input className={`${inputClass} pr-10`} type={showPassword ? "text" : "password"} aria-label="Admin password" placeholder={form.id ? "New password (optional)" : "Password (min. 8 characters)"} minLength={form.id && !form.password ? undefined : 8} required={!form.id} autoComplete="new-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
         <div className="flex gap-2"><button className={buttonClass} disabled={save.isPending}>{save.isPending ? "Saving..." : form.id ? "Save changes" : "Create admin"}</button>{form.id && <button type="button" className={secondaryButtonClass} onClick={resetForm}>Cancel</button>}</div>
       </form>
       {formError && <div className="mt-4"><ErrorText error={formError} /></div>}

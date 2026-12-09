@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { KeyRound, Pencil, Power, Trash2 } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Pencil, Power, Trash2 } from "lucide-react";
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut, apiUpload, downloadFile } from "../../../services";
 import QuillEditor from "./QuillEditor";
 import { Badge, Cell, ErrorText, Field, Loading, PageHeading, Pager, Panel, Table, buttonClass, dangerButtonClass, inputClass, secondaryButtonClass } from "./ui";
@@ -68,6 +68,7 @@ function Projects() {
   const [urls, setUrls] = useState([blankUrl()]);
   const [creds, setCreds] = useState([blankCred()]);
   const [imageFiles, setImageFiles] = useState([]);
+  const [showCredPasswords, setShowCredPasswords] = useState({});
   const [docFiles, setDocFiles] = useState([]);
   const [formError, setFormError] = useState("");
   const [error, setError] = useState(null);
@@ -770,7 +771,17 @@ function Projects() {
                         <input value={c.username} onChange={(e) => setCred(i, "username", e.target.value)} autoComplete="off" className={inputClass} />
                       </Field>
                       <Field label={c.id ? "Password (blank = keep)" : "Password"}>
-                        <input type="password" value={c.password} onChange={(e) => setCred(i, "password", e.target.value)} autoComplete="new-password" className={inputClass} />
+                        <div className="relative">
+                          <input type={showCredPasswords[i] ? "text" : "password"} value={c.password} onChange={(e) => setCred(i, "password", e.target.value)} autoComplete="new-password" className={`${inputClass} pr-10`} />
+                          <button
+                            type="button"
+                            onClick={() => setShowCredPasswords((prev) => ({ ...prev, [i]: !prev[i] }))}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                            aria-label={showCredPasswords[i] ? "Hide password" : "Show password"}
+                          >
+                            {showCredPasswords[i] ? <EyeOff size={16} /> : <Eye size={16} />}
+                          </button>
+                        </div>
                       </Field>
                       <Field label="Note (optional)">
                         <input value={c.note} onChange={(e) => setCred(i, "note", e.target.value)} placeholder="e.g. Role note" className={inputClass} />

@@ -53,6 +53,55 @@ const resellerNav = [
   ["Profile", "/reseller/profile", UserRound],
 ];
 
+function ToastContainer() {
+  const [toasts, setToasts] = useState([]);
+
+  useEffect(() => {
+    const onToast = (e) => {
+      const { message, type = "success" } = e.detail || {};
+      if (!message) return;
+      const id = Date.now() + Math.random();
+      setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 3500);
+    };
+    window.addEventListener("gii:toast", onToast);
+    return () => window.removeEventListener("gii:toast", onToast);
+  }, []);
+
+  if (!toasts.length) return null;
+
+  return (
+    <div className="fixed right-4 top-20 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5 sm:right-6">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          role="status"
+          className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md transition-all ${
+            t.type === "error"
+              ? "border-rose-200 bg-rose-50/95 text-rose-800"
+              : "border-emerald-200 bg-emerald-50/95 text-emerald-800"
+          }`}
+        >
+          <span className="mt-0.5 shrink-0">
+            {t.type === "error" ? <X size={16} /> : <Check size={16} />}
+          </span>
+          <span className="flex-1 break-words">{t.message}</span>
+          <button
+            type="button"
+            onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+            className="shrink-0 opacity-60 hover:opacity-100"
+            aria-label="Close notification"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function PortalFrame({ area, children }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -470,6 +519,7 @@ export default function PortalFrame({ area, children }) {
           {children}
         </div>
       </div>
+      <ToastContainer />
     </div>
   );
 }
