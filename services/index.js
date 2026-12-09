@@ -75,3 +75,60 @@ export const submitContactForm = async (contactDetails) => (await apiClient.post
 // Contact Settings API
 export const getContactSettings = async () =>
   (await apiClient.get("/contact/settings")).data;
+
+
+export const getPortfolioProjects = async () =>
+  (await apiClient.get("/portfolio")).data;
+
+export const getPortfolioProjectBySlug = async (slug) =>
+  (await apiClient.get(`/portfolio/slug/${slug}`)).data;
+
+export const getAdminPortfolioProjects = async () =>
+  (await apiClient.get("/portfolio/admin")).data;
+
+export const addPortfolioProject = async (payload) =>
+  (await apiClient.post("/portfolio/admin", payload)).data;
+
+export const updatePortfolioProject = async ({ id, ...payload }) =>
+  (await apiClient.put(`/portfolio/admin/${id}`, payload)).data;
+
+export const deletePortfolioProject = async (id) =>
+  (await apiClient.delete(`/portfolio/admin/${id}`)).data;
+
+export const uploadPortfolioImage = async (file) => {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const response = await apiClient.post(
+    "/portfolio/admin/upload",
+    formData
+  );
+
+  return response.data;
+};
+
+
+export const getPortfolioImageUrl = (image) => {
+  if (!image) return "";
+
+  // External image URL
+  if (/^https?:\/\//i.test(image)) {
+    return image;
+  }
+
+  const baseURL =
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.NEXT_PUBLIC_BASE_URL ||
+    "";
+
+  const backendOrigin = baseURL.replace(/\/api\/?$/, "");
+
+  // Uploaded backend images
+  if (image.startsWith("/uploads/")) {
+    return `${backendOrigin}${image}`;
+  }
+
+  // Frontend public folder images
+  return image;
+};
+

@@ -35,6 +35,7 @@ const adminNav = [
   ["Careers Management", "/admin/careers", Briefcase],
   ["Career Applications", "/admin/career-applications", FileText],
   ["Contact Settings", "/admin/contact-settings", MapPin],
+  ["Portfolio Management", "/admin/portfolio", FolderKanban],
   ["Admin Management", "/admin/admins", UserCog],
   ["Notifications", "/admin/notifications", Bell],
   ["Settings", "/admin/settings", Settings],
