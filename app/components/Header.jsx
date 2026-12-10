@@ -31,9 +31,9 @@ export default function Header() {
         {/* Brand Mark */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
+          className="flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary sm:gap-3"
         >
-          <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-dark-outline-variant bg-white p-1 shadow-sm">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-dark-outline-variant bg-white p-1 shadow-sm sm:h-11 sm:w-11">
             <Image
               src="/GII.png"
               alt="Global Infotech India Logo"
@@ -42,11 +42,11 @@ export default function Header() {
               className="h-full w-full rounded-full object-contain"
             />
           </div>
-          <div className="flex flex-col">
-            <span className="font-headline text-lg font-bold tracking-tight text-dark-on-surface sm:text-[21px]">
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate font-headline text-sm font-bold tracking-tight text-dark-on-surface min-[400px]:text-base sm:text-[21px]">
               GLOBAL INFOTECH INDIA
             </span>
-            <span className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-brand-red">
+            <span className="truncate font-body text-[9px] font-bold uppercase tracking-[0.12em] text-brand-red sm:text-[11px] sm:tracking-[0.14em]">
               Digital Excellence
             </span>
           </div>
@@ -102,7 +102,7 @@ export default function Header() {
 
       {/* Mobile Navigation Drawer */}
       {isOpen && (
-        <div className="border-t border-dark-outline-variant bg-white px-4 py-4 shadow-lg lg:hidden">
+        <div className="max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-dark-outline-variant bg-white px-4 py-4 shadow-lg lg:hidden">
           <nav aria-label="Mobile" className="flex flex-col gap-1.5">
             {navLinks.map((item) => {
               const active = isActive(item.href);

@@ -61,9 +61,9 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="border-t border-dark-primary bg-dark-surface-dim pb-8 pt-16 text-dark-on-primary">
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="overflow-x-clip border-t border-dark-primary bg-dark-surface-dim pb-8 pt-12 text-dark-on-primary sm:pt-16">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 sm:gap-12 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4 lg:gap-10">
           {/* Brand Info */}
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-3">
@@ -154,7 +154,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail size={17} className="shrink-0 text-red-on-dark" />
-                <a href={`mailto:${email}`} className="transition-colors hover:text-white">
+                <a href={`mailto:${email}`} className="break-all transition-colors hover:text-white">
                   {email}
                 </a>
               </li>
@@ -168,7 +168,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-dark-on-primary/20 pt-6 font-body text-xs font-semibold text-dark-on-primary-container sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-dark-on-primary/20 pt-6 text-center font-body text-xs font-semibold text-dark-on-primary-container sm:flex-row sm:text-left">
           <p>© {new Date().getFullYear()} Global Infotech India Pvt. Ltd. — All Rights Reserved</p>
           <div className="flex items-center gap-6">
             <Link href="/privacy_policy" className="transition-colors hover:text-white">Privacy Policy</Link>

@@ -128,7 +128,7 @@ export default function CCRMS() {
 
       {/* STATS */}
       <section className="border-t border-b border-gray-800 py-8">
-        <div className="max-w-5xl mx-auto grid grid-cols-4 text-center">
+        <div className="max-w-5xl mx-auto grid grid-cols-2 gap-6 md:grid-cols-4 text-center">
 
           <div>
             <h3 className="text-xl font-bold">360°</h3>

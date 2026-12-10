@@ -14,7 +14,7 @@ export default function SiteChrome({ children }) {
       {!isPortal && <ScrollProgress />}
       {!isPortal && <WaterCursor />}
       {!isPortal && <Header />}
-      {children}
+      {!isPortal ? <div className="min-w-0 w-full overflow-x-clip">{children}</div> : children}
       {!isPortal && <Footer />}
     </>
   );

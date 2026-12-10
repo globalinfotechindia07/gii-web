@@ -125,7 +125,7 @@ export default function DentalClinicManagement() {
 
       <section className="border-y border-gray-800 py-8">
 
-        <div className="max-w-5xl mx-auto grid grid-cols-4 text-center">
+        <div className="max-w-5xl mx-auto grid grid-cols-2 gap-6 md:grid-cols-4 text-center">
 
           <div>
             <h3 className="font-bold text-lg">360°</h3>

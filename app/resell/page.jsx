@@ -69,7 +69,8 @@ export default function ResellCatalogSelectPage() {
               return (
                 <StaggerItem key={project.id} index={idx} className="h-full">
                   <article
-                    className={`flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white shadow-md transition ${
+                    onClick={() => router.push(`/resell/${project.id}`)}
+                    className={`flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-xl border bg-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg ${
                       checked ? "border-dark-primary ring-2 ring-dark-primary/20" : "border-dark-outline-variant hover:border-dark-primary"
                     }`}
                   >
@@ -88,7 +89,10 @@ export default function ResellCatalogSelectPage() {
                           {project.categoryName}
                         </span>
                       )}
-                      <label className="absolute right-3 top-3 flex cursor-pointer items-center gap-2 rounded-lg border border-dark-outline-variant bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-dark-on-surface shadow-sm">
+                      <label
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute right-3 top-3 flex cursor-pointer items-center gap-2 rounded-lg border border-dark-outline-variant bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-dark-on-surface shadow-sm"
+                      >
                         <input
                           type="checkbox"
                           checked={checked}
@@ -115,6 +119,7 @@ export default function ResellCatalogSelectPage() {
                   <div className="flex items-center justify-between border-t border-dark-outline-variant/50 bg-dark-surface px-5 py-3.5">
                     <Link
                       href={`/resell/${project.id}`}
+                      onClick={(e) => e.stopPropagation()}
                       className="inline-flex items-center gap-1.5 font-body text-sm font-semibold text-dark-primary hover:text-brand-red"
                     >
                       <span>View Full Details</span>
