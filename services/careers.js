@@ -3,11 +3,22 @@ import { apiClient } from "./index";
 
 async function careersRequest(endpoint, options = {}) {
     try {
+        const isFormData =
+            typeof FormData !== "undefined" && options.body instanceof FormData;
+        const data = isFormData
+            ? options.body
+            : options.body
+              ? JSON.parse(options.body)
+              : undefined;
+
         const response = await apiClient({
             url: `/careers${endpoint}`,
             method: options.method || "GET",
-            data: options.body ? JSON.parse(options.body) : undefined,
-            headers: options.headers,
+            data,
+            headers: {
+                ...(options.headers || {}),
+                ...(isFormData ? { "Content-Type": undefined } : {}),
+            },
         });
 
         const result = response.data;
@@ -42,8 +53,21 @@ export const getCareerJob = (id) =>
 export const submitCareerApplication = (data) =>
     careersRequest("/apply", {
         method: "POST",
-        body: JSON.stringify(data),
+        body: data instanceof FormData ? data : JSON.stringify(data),
     });
+
+export const getCareerResumeUrl = (resumeUrl) => {
+    if (!resumeUrl) return "";
+    if (/^https?:\/\//i.test(resumeUrl)) return resumeUrl;
+    const baseURL =
+        process.env.NEXT_PUBLIC_API_URL ||
+        process.env.NEXT_PUBLIC_BASE_URL ||
+        "";
+    const backendOrigin = baseURL.replace(/\/api\/?$/, "");
+    return resumeUrl.startsWith("/uploads/")
+        ? `${backendOrigin}${resumeUrl}`
+        : resumeUrl;
+};
 
 // Admin APIs
 

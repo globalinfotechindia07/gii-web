@@ -76,6 +76,79 @@ export const submitContactForm = async (contactDetails) => (await apiClient.post
 export const getContactSettings = async () =>
   (await apiClient.get("/contact/settings")).data;
 
+export const updateContactSettings = async (payload) =>
+  (await apiClient.put("/contact/admin/settings", payload)).data;
+
+export const getMarketplaceProductImageBlob = async (productId) =>
+  (await apiClient.get(`/reseller/marketplace/products/${productId}/image`, { responseType: "blob" })).data;
+
+// Hero Section API
+export const getHeroContent = async () =>
+  (await apiClient.get("/hero")).data;
+
+export const updateHeroContent = async (payload) =>
+  (await apiClient.put("/hero/admin", payload)).data;
+
+// Testimonials API
+export const getTestimonials = async () =>
+  (await apiClient.get("/testimonials")).data;
+
+export const updateTestimonials = async (payload) =>
+  (await apiClient.put("/testimonials/admin", payload)).data;
+
+// FAQ API
+export const getFaqs = async () =>
+  (await apiClient.get("/faqs")).data;
+
+export const updateFaqs = async (payload) =>
+  (await apiClient.put("/faqs/admin", payload)).data;
+
+// Landing Why Choose Us & Partners API
+export const getWhyChooseUs = async () =>
+  (await apiClient.get("/landing/why-choose-us")).data;
+
+export const updateWhyChooseUs = async (payload) =>
+  (await apiClient.put("/landing/admin/why-choose-us", payload)).data;
+
+export const getPartnersSection = async () =>
+  (await apiClient.get("/landing/partners")).data;
+
+export const updatePartnersSection = async (payload) =>
+  (await apiClient.put("/landing/admin/partners", payload)).data;
+
+export const uploadLandingImage = async (file) => {
+  if (!(file instanceof File)) {
+    throw new Error("Please select a valid image file.");
+  }
+  const formData = new FormData();
+  formData.append("image", file);
+  const response = await apiClient.post("/landing/admin/upload", formData, {
+    headers: { "Content-Type": undefined },
+  });
+  return response.data;
+};
+
+export const getLandingImageUrl = (image) => {
+  if (!image) return "";
+  if (/^https?:\/\//i.test(image)) return image;
+  const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL || "";
+  const backendOrigin = baseURL.replace(/\/api\/?$/, "");
+  return image.startsWith("/uploads/") ? `${backendOrigin}${image}` : image;
+};
+
+// Legal Pages API (Privacy Policy & Terms & Conditions)
+export const getPrivacyPolicy = async () =>
+  (await apiClient.get("/legal/privacy")).data;
+
+export const updatePrivacyPolicy = async (payload) =>
+  (await apiClient.put("/legal/admin/privacy", payload)).data;
+
+export const getTermsConditions = async () =>
+  (await apiClient.get("/legal/terms")).data;
+
+export const updateTermsConditions = async (payload) =>
+  (await apiClient.put("/legal/admin/terms", payload)).data;
+
 
 export const getPortfolioProjects = async () =>
   (await apiClient.get("/portfolio")).data;

@@ -1,126 +1,89 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
-import AOS from "aos";
-import "aos/dist/aos.css";
+import { getFaqs } from "../../services";
+import { ScrollReveal, StaggerGrid, StaggerItem, TypewriterHeading, WordReveal } from "../components/ScrollReveal";
 
-const faqs = [
+const FALLBACK_FAQS = [
   {
-    question: "What services does your company provide?",
-    answer:
-      "We offer a wide range of IT solutions including Web Development, Mobile App Development, SaaS Platforms, ERP Systems, Cybersecurity, IT Consulting and Digital Marketing.",
+    q: "What services does your company provide?",
+    a: "We provide custom Web Development, Native & Cross-Platform Mobile Apps, white-label SaaS & ERP Platforms, Cybersecurity Audits, IT Consulting, and Digital Marketing.",
   },
   {
-    question: "Do you develop custom software for businesses?",
-    answer:
-      "Yes. We specialize in building custom software tailored to your business needs, helping automate workflows and improve operational efficiency.",
+    q: "Do you develop custom software for businesses?",
+    a: "Yes. Alongside our ready-to-launch SaaS catalog, our engineering team builds bespoke web portals, internal ERPs, and AI-enabled workflows tailored to your business.",
   },
   {
-    question: "What industries do you work with?",
-    answer:
-      "We work with schools, financial institutions, startups, enterprises and many other industries that require reliable digital solutions.",
+    q: "What industries do you work with?",
+    a: "We partner with organizations across Healthcare, Education, Retail & E-Commerce, FinTech, Logistics, and NGOs in India and globally.",
   },
   {
-    question: "Do you provide ongoing support and maintenance?",
-    answer:
-      "Absolutely. We provide continuous support, updates, and maintenance to ensure your software runs smoothly and securely.",
+    q: "Do you provide ongoing support and maintenance?",
+    a: "Yes, all deployments include optional 24/7 priority support, cloud monitoring, security patching, and flexible Annual Maintenance Contracts (AMC).",
   },
   {
-    question: "How long does it take to build a software product?",
-    answer:
-      "Project timelines depend on complexity. Simple websites may take a few weeks, while enterprise platforms or ERP systems may take several months.",
+    q: "How long does it take to build a software product?",
+    a: "White-label catalog products launch within 48 hours; custom MVPs typically ship in 4–6 weeks depending on integrations and scope.",
   },
   {
-    question: "Can your solutions scale as my business grows?",
-    answer:
-      "Yes. All our solutions are designed with scalability in mind so they can grow along with your business needs.",
+    q: "Can your solutions scale as my business grows?",
+    a: "Every platform is built on modular cloud architecture so you can add branches, users, and new modules without re-platforming.",
   },
 ];
 
-const FAQItem = ({ faq, index, openIndex, setOpenIndex }) => {
-  const isOpen = index === openIndex;
+export default function FAQ() {
+  const { data } = useQuery({
+    queryKey: ["faqsContent"],
+    queryFn: getFaqs,
+    staleTime: 60 * 1000,
+  });
+
+  const faqs = data?.items?.length ? data.items : FALLBACK_FAQS;
 
   return (
-    <div
-      className="border border-white/10 rounded-xl overflow-hidden bg-white/[0.03] backdrop-blur-xl"
-      data-aos="fade-up"
-      data-aos-delay={index * 80}
-    >
-      <button
-        onClick={() => setOpenIndex(isOpen ? null : index)}
-        className="w-full flex items-center justify-between text-left px-6 py-5 hover:bg-white/[0.05] transition"
-      >
-        <span className="text-lg font-semibold">{faq.question}</span>
-
-        <ChevronDown
-          className={`transition-transform duration-300 ${
-            isOpen ? "rotate-180 text-blue-400" : "rotate-0"
-          }`}
-        />
-      </button>
-
-      <div
-        className={`px-6 transition-all duration-300 overflow-hidden ${
-          isOpen ? "max-h-40 pb-6 opacity-100" : "max-h-0 opacity-0"
-        }`}
-      >
-        <p className="text-gray-400 leading-relaxed">{faq.answer}</p>
-      </div>
-    </div>
-  );
-};
-
-const FAQ = () => {
-  const [openIndex, setOpenIndex] = useState(null);
-
-  useEffect(() => {
-    AOS.init({
-      duration: 800,
-      once: true,
-    });
-  }, []);
-
-  return (
-    <section
-      id="faq"
-      className="relative bg-[#020617] text-white py-32 px-6 overflow-hidden"
-    >
-      {/* Background Glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_-20%,#1e293b,transparent)] pointer-events-none" />
-
-      <div className="max-w-4xl mx-auto relative z-10">
-
-        {/* Heading */}
-        <div className="text-center mb-20" data-aos="fade-up">
-          <h2 className="text-indigo-400 font-mono text-sm tracking-[0.3em] uppercase mb-4">
-            Support
-          </h2>
-
-          <h2 className="text-4xl md:text-6xl font-extrabold bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-500">
-            Frequently Asked Questions
-          </h2>
-
-          <p className="text-gray-400 mt-6 text-lg max-w-2xl mx-auto">
-            Everything you need to know about our services and solutions.
-          </p>
-        </div>
-
-        {/* FAQ List */}
-        <div className="space-y-6">
-          {faqs.map((faq, index) => (
-            <FAQItem
-              key={index}
-              faq={faq}
-              index={index}
-              openIndex={openIndex}
-              setOpenIndex={setOpenIndex}
+    <section id="faq" className="border-t border-dark-outline-variant bg-dark-surface py-20 lg:py-24">
+      <div className="mx-auto flex max-w-3xl flex-col gap-10 px-4 sm:px-6 lg:px-8">
+        <ScrollReveal>
+          <div className="flex flex-col items-center gap-3 text-center">
+            <span className="font-body text-xs font-bold uppercase tracking-[0.1em] text-brand-red">
+              Support
+            </span>
+            <TypewriterHeading
+              text="Frequently Asked Questions"
+              highlight="Asked Questions"
+              className="text-balance font-headline text-3xl font-bold text-dark-on-surface md:text-5xl md:leading-[54px]"
             />
+            <WordReveal
+              text="Everything you need to know about our services and reseller solutions."
+              className="font-body text-sm text-dark-on-surface-variant sm:text-base"
+            />
+          </div>
+        </ScrollReveal>
+
+        <StaggerGrid className="flex flex-col gap-3" stagger={0.06}>
+          {faqs.map((item, idx) => (
+            <StaggerItem key={`${item.q}-${idx}`}>
+              <details
+                name="faq-group"
+                open={idx === 0}
+                className="group rounded-lg border border-dark-outline-variant bg-dark-surface-container shadow-md transition-colors open:border-dark-primary"
+              >
+                <summary className="flex cursor-pointer list-none select-none items-center justify-between gap-4 px-6 py-4 text-dark-on-surface hover:text-dark-primary">
+                  <span className="font-body text-base font-semibold">{item.q}</span>
+                  <ChevronDown
+                    size={18}
+                    className="shrink-0 text-dark-primary transition-transform duration-150 group-open:rotate-180"
+                  />
+                </summary>
+                <div className="border-t border-dark-outline-variant/40 px-6 pb-5 pt-3 text-dark-on-surface-variant">
+                  <p className="font-body text-sm leading-relaxed">{item.a}</p>
+                </div>
+              </details>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
       </div>
     </section>
   );
-};
-
-export default FAQ;
+}

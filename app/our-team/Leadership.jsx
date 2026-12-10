@@ -1,96 +1,99 @@
-
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { getPublicLeadership, getTeamImageUrl } from "../../services";
+import { StaggerGrid, StaggerItem, TypewriterHeading } from "../components/ScrollReveal";
+
+const FALLBACK_LEADERS = [
+  {
+    name: "Ajinkya",
+    role: "Our Leadership",
+    designation: "DIRECTOR & CO-FOUNDER",
+    image: "/images/Ajinkya.jpeg",
+    initials: "AJ",
+    bio: "Guides company strategy, enterprise partnerships, and digital transformation initiatives across India and global markets.",
+  },
+  {
+    name: "Dhruv",
+    role: "Our Leadership",
+    designation: "DIRECTOR & TECHNOLOGY LEAD",
+    image: "/images/Dhruv.jpeg",
+    initials: "DH",
+    bio: "Oversees cloud architecture, product engineering, and scalable SaaS platforms built for high reliability.",
+  },
+  {
+    name: "Kalyani",
+    role: "Our Leadership",
+    designation: "OPERATIONS & DELIVERY LEAD",
+    image: "/images/Kalyani.jpeg",
+    initials: "KA",
+    bio: "Leads client delivery, reseller onboarding, and quality assurance to ensure every project ships on schedule.",
+  },
+];
 
 export default function Leadership() {
-  const { data, isLoading, isError } = useQuery({
+  const { data } = useQuery({
     queryKey: ["publicLeadership"],
     queryFn: getPublicLeadership,
+    staleTime: 60 * 1000,
   });
 
-  const leaders = data?.data || [];
+  const leaders = data?.data?.length ? data.data : FALLBACK_LEADERS;
 
   return (
-    <section className="bg-[#0b0f2a] py-24 px-6 text-center overflow-hidden">
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-      >
-        <div className="text-blue-400 font-bold tracking-widest text-sm uppercase mb-4">
-          Leadership
+    <section className="bg-dark-surface py-16 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 text-center">
+          <span className="font-body text-xs font-bold uppercase tracking-widest text-brand-red">
+            Leadership
+          </span>
+          <TypewriterHeading
+            text="Our Leadership"
+            highlight="Leadership"
+            className="mt-2 font-headline text-3xl font-bold text-dark-on-surface sm:text-4xl"
+          />
         </div>
-        <h2 className="text-4xl md:text-5xl font-bold text-white mb-16">
-          Our Leadership
-        </h2>
-      </motion.div>
 
-      {isLoading ? (
-        <p className="text-gray-400">Loading leadership...</p>
-      ) : isError ? (
-        <p className="text-red-400">Unable to load leadership team.</p>
-      ) : leaders.length === 0 ? (
-        <p className="text-gray-400">Leadership profiles coming soon.</p>
-      ) : (
-        <motion.div
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          variants={{
-            hidden: {},
-            show: { transition: { staggerChildren: 0.15 } },
-          }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
-        >
-          {leaders.map((person) => (
-            <motion.div
-              key={person._id}
-              variants={{
-                hidden: { opacity: 0, y: 50 },
-                show: {
-                  opacity: 1,
-                  y: 0,
-                  transition: { duration: 0.6 },
-                },
-              }}
-              whileHover={{ y: -10 }}
-              className="group bg-[#111633] p-8 rounded-xl border border-gray-700 hover:border-blue-500 transition relative overflow-hidden"
-            >
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition duration-500 bg-gradient-to-br from-blue-500/10 to-indigo-500/10" />
-
-              <div className="relative overflow-hidden rounded-full w-24 h-24 mx-auto mb-6 border-2 border-blue-500">
-                {person.image ? (
-                  <img
-                    src={getTeamImageUrl(person.image)}
-                    alt={person.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-2xl font-bold">
-                    {person.initials || person.name.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-              </div>
-
-              <h3 className="relative text-xl font-bold text-white mb-1">
-                {person.name}
-              </h3>
-
-              <p className="relative text-blue-400 text-xs font-bold mb-4 tracking-wider">
-                {person.role}
-              </p>
-
-              <p className="relative text-gray-400 text-sm leading-relaxed">
-                {person.bio}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
-      )}
+        <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {leaders.map((leader, idx) => {
+            const imgSrc = getTeamImageUrl(leader.image);
+            const titleText = leader.designation || leader.role;
+            return (
+              <StaggerItem key={leader._id || `${leader.name}-${idx}`} index={idx} className="h-full">
+                <article className="flex h-full flex-col items-center rounded-xl border border-dark-outline-variant bg-white p-7 text-center shadow-md transition hover:border-dark-primary">
+                  {imgSrc ? (
+                    <div className="h-28 w-28 overflow-hidden rounded-full border-2 border-dark-primary p-1 shadow-sm">
+                      <img
+                        src={imgSrc}
+                        alt={leader.name}
+                        className="h-full w-full rounded-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-28 w-28 items-center justify-center rounded-full bg-dark-primary font-headline text-2xl font-bold text-white shadow-sm">
+                      {leader.initials || leader.name?.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <h3 className="mt-5 font-headline text-xl font-bold text-dark-on-surface">
+                    {leader.name}
+                  </h3>
+                  <p className="mt-1 font-body text-xs font-bold uppercase tracking-wider text-brand-red">
+                    {titleText}
+                  </p>
+                  {leader.designation && leader.role && leader.designation !== leader.role && (
+                    <span className="mt-1.5 rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                      {leader.role}
+                    </span>
+                  )}
+                  <p className="mt-3 font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                    {leader.bio}
+                  </p>
+                </article>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+      </div>
     </section>
   );
 }

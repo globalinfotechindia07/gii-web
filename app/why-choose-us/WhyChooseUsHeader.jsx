@@ -1,60 +1,55 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import AOS from "aos";
-import "aos/dist/aos.css";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
+import { getWhyChooseUs } from "../../services";
+import { ScrollReveal, TypewriterHeading, WordReveal } from "../components/ScrollReveal";
 
-function WhyChooseUsHeader() {
-  useEffect(() => {
-    AOS.init({
-      duration: 1000,
-      once: true,
-      easing: "ease-out-back",
-    });
-  }, []);
+const FALLBACK_HEADER = {
+  badge: "Our Edge",
+  title: "Why Choose Us",
+  highlight: "Choose Us",
+  description:
+    "We don't just build software; we engineer growth. Our methodology combines cutting-edge tech with human-centric design to scale your vision.",
+  ctaLabel: "Get Started",
+  ctaHref: "/contact-section",
+};
+
+export default function WhyChooseUsHeader() {
+  const { data } = useQuery({
+    queryKey: ["whyChooseUsContent"],
+    queryFn: getWhyChooseUs,
+    staleTime: 60 * 1000,
+  });
+
+  const header = data?.header || FALLBACK_HEADER;
 
   return (
-    <section className="relative py-16 bg-[#020617] text-white overflow-hidden">
-
-      {/* Blue Glow */}
-      <div className="absolute left-1/2 -translate-x-1/2 top-10 w-[700px] h-[350px] bg-blue-500/10 blur-[120px] rounded-full"></div>
-
-      <div
-        className="relative z-10 text-center mx-auto px-4"
-        data-aos="fade-up"
-      >
-
-        <span className="inline-block px-4 py-1.5 mb-6 text-sm font-medium tracking-wider text-blue-400 uppercase bg-blue-500/10 border border-blue-500/20 rounded-full">
-          OUR EDGE
-        </span>
-
-        <h2 className="text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
-          Why Choose Us
-        </h2>
-
-        <p className="mt-5 text-lg text-gray-400 leading-relaxed">
-          We dont just build software; we engineer growth. Our methodology
-          combines cutting-edge tech with human-centric design to scale your
-          vision.
-        </p>
-
-        {/* ✅ Fixed Button */}
-        <Link
-          href="/contact-section"
-          className="inline-flex items-center gap-2 mt-10 px-8 py-3.5 font-semibold text-white transition-all duration-300 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/10 hover:border-white/20 backdrop-blur-xl shadow-xl group"
-        >
-          Get Started
-          <ArrowRight
-            size={18}
-            className="transition-transform group-hover:translate-x-1"
+    <section id="why-us" className="bg-dark-surface pt-20 lg:pt-24">
+      <ScrollReveal>
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-4 px-4 text-center sm:px-6 lg:px-8">
+          <span className="rounded-full bg-dark-primary px-3.5 py-1 font-body text-xs font-bold uppercase tracking-wider text-dark-on-primary shadow-md">
+            {header.badge}
+          </span>
+          <TypewriterHeading
+            text={header.title}
+            highlight={header.highlight}
+            className="text-balance font-headline text-3xl font-bold text-dark-on-surface md:text-5xl md:leading-[54px]"
           />
-        </Link>
-
-      </div>
+          <WordReveal
+            text={header.description}
+            className="max-w-2xl text-pretty font-body text-base leading-relaxed text-dark-on-surface-variant"
+          />
+          <Link
+            href={header.ctaHref || "/contact-section"}
+            className="inline-flex items-center gap-2 rounded-md bg-dark-primary px-5 py-2.5 font-body text-sm font-semibold text-dark-on-primary shadow-lg transition-colors hover:bg-dark-primary-container"
+          >
+            <span>{header.ctaLabel || "Get Started"}</span>
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+      </ScrollReveal>
     </section>
   );
 }
-
-export default WhyChooseUsHeader;

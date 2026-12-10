@@ -1,130 +1,104 @@
 "use client";
 
-import React, { useEffect } from "react";
-import AOS from "aos";
-import "aos/dist/aos.css";
-import { Handshake } from "lucide-react";
+import {
+  Building2, GraduationCap, HeartHandshake, Hospital, Store, Truck,
+} from "lucide-react";
+import { ScrollReveal, StaggerGrid, StaggerItem, TypewriterHeading, WordReveal } from "../components/ScrollReveal";
 
-const ClientsSection = () => {
+const INDUSTRIES = [
+  {
+    icon: Hospital,
+    title: "Healthcare & Clinics",
+    description:
+      "EMR, dental practice suites, AI triage, and telehealth portals for multi-branch hospitals.",
+    stat: "40+ Clinic Networks",
+  },
+  {
+    icon: GraduationCap,
+    title: "Schools & EdTech",
+    description:
+      "Unified school ERPs, online exam engines, parent apps, and automated fee management.",
+    stat: "60+ Campuses Live",
+  },
+  {
+    icon: Store,
+    title: "Retail & E-Commerce",
+    description:
+      "GST billing POS, barcode inventory sync, and omnichannel storefronts built to convert.",
+    stat: "35+ Retail Chains",
+  },
+  {
+    icon: Building2,
+    title: "FinTech & Enterprises",
+    description:
+      "Payroll compliance, HRMS automation, and zero-trust security audits for growing firms.",
+    stat: "SOC-Aligned Workflows",
+  },
+  {
+    icon: Truck,
+    title: "Logistics & Supply Chain",
+    description:
+      "Real-time fleet dispatch, warehouse tracking, and automated vendor settlement dashboards.",
+    stat: "Real-Time GPS Telemetry",
+  },
+  {
+    icon: HeartHandshake,
+    title: "NGOs & Public Sector",
+    description:
+      "Donor management, impact reporting portals, and accessible citizen service platforms.",
+    stat: "Global Impact Ready",
+  },
+];
 
-  const clients = [
-    { name: "Global Infotech India Pvt. Ltd.", image: "/images/giilogo.jpeg" },
-    { name: "Kanu Ventures", image: "/images/kanu-logo.jpeg" },
-    { name: "GIBC UK", image: "/images/gibc-logo.png" },
-    { name: "Felix-ITS", image: "/images/felix-logo.png" },
-    { name: "Sarthi", image: "/images/sarthi-logo.png" },
-    { name: "Shubh-Labh Finance", image: "/images/Shubh-Labh Finance.png" },
-    { name: "Kshitij Wankhade", image: "/images/Kshitij.png" },
-  ];
-
-  // useEffect(() => {
-  //   AOS.init({
-  //     duration: 0,
-  //     once: true,
-  //     easing: "ease-in-out",
-  //   });
-  // }, []);
-
-  const scrollClients = [...clients, ...clients];
-
+export default function ClientsSection() {
   return (
-    <section
-      id="clients"
-      className="relative py-15 bg-[#020617] text-white overflow-hidden"
-    >
-
-      {/* Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-blue-500/10 rounded-full blur-[120px]" />
-
-      <div className=" mx-auto px-6 relative z-10">
-
-        {/* Heading */}
-        <div className="text-center mb-20" data-aos="fade-up">
-
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-500/5 border border-blue-500/20 mb-6">
-            <Handshake size={18} className="text-blue-400" />
-            <span className="text-xs font-bold tracking-widest text-blue-400 uppercase">
-              Trusted Partnerships
-            </span>
+    <section id="industries" className="border-t border-dark-outline-variant bg-dark-surface py-20 lg:py-24">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-12 px-3 sm:px-5 lg:px-6">
+        <ScrollReveal>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="flex flex-col gap-3">
+              <span className="font-body text-xs font-bold uppercase tracking-[0.1em] text-brand-red">
+                Vertical Expertise
+              </span>
+              <TypewriterHeading
+                text="Industries We Transform"
+                highlight="Transform"
+                className="text-balance font-headline text-3xl font-bold text-dark-on-surface md:text-5xl md:leading-[54px]"
+              />
+            </div>
+            <WordReveal
+              text="Domain-tested software architectures tailored for compliance, high concurrency, and everyday reliability."
+              className="max-w-md font-body text-sm text-dark-on-surface-variant sm:text-base"
+            />
           </div>
+        </ScrollReveal>
 
-          <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-500 mb-8">
-            Powering Industry Leaders
-          </h2>
-
-          <p className="text-gray-400 max-w-2xl mx-auto text-lg leading-relaxed">
-            From innovative NGOs to global tech ventures, we’ve helped diverse
-            organizations redefine their digital capabilities.
-          </p>
-
-        </div>
-
-        {/* Infinite Scroll Logos */}
-        <div className="relative flex overflow-hidden py-10 mask-fade-edges">
-
-          <div className="flex animate-marquee gap-14">
-
-            {scrollClients.map((client, index) => (
-              <div
-                key={index}
-                className="flex flex-col items-center justify-center flex-shrink-0 w-[230px] h-[180px] rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/5 hover:border-blue-500/30 hover:bg-white/[0.07] transition-all duration-300 group shadow-lg"
-              >
-
-                {/* Client Logo */}
-                <img
-                  src={client.image}
-                  alt={client.name}
-                  className="h-[90px] object-contain opacity-80 group-hover:opacity-100 grayscale group-hover:grayscale-0 transition-all duration-300 rounded-[1rem]" 
-                />
-
-                {/* Client Name */}
-                <p className="text-base font-semibold text-gray-300 mt-5 text-center px-3 group-hover:text-blue-400 transition">
-                  {client.name}
-                </p>
-
-              </div>
-            ))}
-
-          </div>
-
-        </div>
-
+        <StaggerGrid className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {INDUSTRIES.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <StaggerItem key={item.title} index={idx} className="h-full">
+                <article className="flex h-full items-start gap-4 rounded-xl border border-dark-outline-variant bg-dark-surface-container p-6 shadow-md transition-colors hover:border-dark-primary">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-dark-primary bg-dark-primary text-dark-on-primary shadow-md">
+                    <Icon size={22} />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <h3 className="font-headline text-base font-bold text-dark-on-surface">
+                      {item.title}
+                    </h3>
+                    <p className="font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                      {item.description}
+                    </p>
+                    <span className="pt-1 font-mono text-xs font-medium text-brand-red">
+                      {item.stat}
+                    </span>
+                  </div>
+                </article>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
       </div>
-
-      {/* Marquee Animation */}
-      <style jsx>{`
-
-        .animate-marquee {
-          width: max-content;
-          animation: marquee 35s linear infinite;
-        }
-
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-
-        .mask-fade-edges {
-          -webkit-mask-image: linear-gradient(
-            to right,
-            transparent,
-            black 15%,
-            black 85%,
-            transparent
-          );
-          mask-image: linear-gradient(
-            to right,
-            transparent,
-            black 15%,
-            black 85%,
-            transparent
-          );
-        }
-
-      `}</style>
-
     </section>
   );
-};
-
-export default ClientsSection;
+}

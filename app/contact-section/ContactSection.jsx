@@ -1,58 +1,57 @@
-﻿
 "use client";
 
 import React from "react";
-import Head from "next/head";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { submitContactForm, getContactSettings } from "../../services";
+import { Clock, Mail, MapPin, Phone, Send } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { submitContactForm } from "../../services";
+import {
+  ScrollReveal,
+  StaggerGrid,
+  StaggerItem,
+  TypewriterHeading,
+  WordReveal,
+} from "../components/ScrollReveal";
+import TechBackground from "../components/TechBackground";
 
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+const CONTACT_CARDS = [
+  {
+    icon: MapPin,
+    title: "Address",
+    lines: [
+      "Global Infotech India Pvt. Ltd.",
+      "Shantiniketan Society, Pratap Nagar,",
+      "Nagpur, Maharashtra 440022",
+    ],
+  },
+  {
+    icon: Phone,
+    title: "Phone",
+    lines: ["+91 8788610181"],
+    href: "tel:+918788610181",
+  },
+  {
+    icon: Mail,
+    title: "Email",
+    lines: ["info@globalinfotechindia.com"],
+    href: "mailto:info@globalinfotechindia.com",
+  },
+  {
+    icon: Clock,
+    title: "Business Hours",
+    lines: [
+      "Monday – Friday: 9:00 AM – 7:00 PM",
+      "Saturday: 9:00 AM – 5:00 PM",
+    ],
+  },
+];
 
-// Fetch contact details from backend
-/*const getContactSettings = async () => {
-  const response = await fetch(`${API_URL}/contact/settings`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    cache: "no-store",
-  });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok || !result.success) {
-    throw new Error(result.message || "Unable to load contact details.");
-  }
-
-  return result.data;
-}; */
-
-const ContactSection = () => {
-  // Dynamic contact details
-  const {
-    data: contactResponse,
-    isLoading: isContactLoading,
-    isError: isContactError,
-  } = useQuery({
-    queryKey: ["contact-settings"],
-    queryFn: getContactSettings,
-  });
-
-  const contact = contactResponse?.data;
-
-  // Existing contact form submission
-  const contactMutation = useMutation({
-    mutationFn: submitContactForm,
-  });
+export default function ContactSection() {
+  const contactMutation = useMutation({ mutationFn: submitContactForm });
 
   const handleSubmit = (event) => {
     event.preventDefault();
-
     const form = event.currentTarget;
     const formData = new FormData(form);
-
     contactMutation.mutate(
       {
         name: formData.get("name"),
@@ -60,224 +59,169 @@ const ContactSection = () => {
         subject: formData.get("subject"),
         message: formData.get("message"),
       },
-      {
-        onSuccess: () => form.reset(),
-      }
+      { onSuccess: () => form.reset() }
     );
   };
 
-  // Support address saved as a string with line breaks
-  const addressLines = contact?.address
-    ? String(contact.address).split(/\r?\n/)
-    : [];
-
-  // Expected businessHours format:
-  // { weekdays: "Monday - Friday: 9:00 AM - 7:00 PM",
-  //   saturday: "Saturday: 9:00 AM - 5:00 PM" }
-  const businessHours = contact?.businessHours || {};
-
   return (
-    <>
-      <Head>
-        <title>
-          Contact Global Infotech India | Web & Software Development Company
-        </title>
+    <main className="min-h-screen bg-dark-background text-dark-on-surface">
+      {/* Header Banner */}
+      <section className="relative overflow-hidden border-b border-dark-outline-variant bg-gradient-to-b from-dark-background via-dark-surface to-dark-background py-16 text-center lg:py-20">
+        <TechBackground variant="hero" />
+        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-4 px-3 sm:px-5 lg:px-6">
+          <span className="rounded-full bg-dark-primary px-4 py-1.5 font-body text-xs font-bold uppercase tracking-widest text-dark-on-primary shadow-md">
+            Get In Touch
+          </span>
+          <TypewriterHeading
+            as="h1"
+            immediate
+            speed={48}
+            text="Contact Global Infotech India"
+            highlight="Global Infotech India"
+            className="font-headline text-4xl font-extrabold tracking-tight text-dark-on-surface sm:text-5xl"
+          />
+          <WordReveal
+            text="Get in touch with our team for web development, mobile app development, SaaS solutions, and IT services. We work with clients globally."
+            className="max-w-2xl font-body text-base leading-relaxed text-dark-on-surface-variant sm:text-lg"
+          />
+        </div>
+      </section>
 
-        <meta
-          name="description"
-          content="Contact Global Infotech India for web development, mobile app development, SaaS solutions, and IT services. Get in touch for business inquiries and project collaborations worldwide."
-        />
-
-        <meta
-          name="keywords"
-          content="contact IT company, web development company contact, software company India contact, hire developers India, global infotech contact, IT services contact, mobile app development company contact, SaaS development company contact"
-        />
-      </Head>
-
-      <section
-        id="contact"
-        className="py-16 px-4 bg-gray-900 text-white mt-16"
-      >
-        <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h1 className="text-3xl sm:text-4xl font-bold mb-4">
-              Contact Global Infotech India
-            </h1>
-
-            <p className="text-gray-400 max-w-2xl mx-auto">
-              Get in touch with our team for web development, mobile app
-              development, SaaS solutions, and IT services. We work with
-              clients globally.
-            </p>
+      {/* Contact Info + Form */}
+      <section className="bg-dark-surface py-16 lg:py-20">
+        <div className="mx-auto grid max-w-[1440px] grid-cols-1 gap-8 px-3 sm:px-5 lg:grid-cols-12 lg:px-6">
+          <div className="lg:col-span-5">
+            <StaggerGrid className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {CONTACT_CARDS.map((card, idx) => {
+                const Icon = card.icon;
+                return (
+                  <StaggerItem key={card.title} index={idx}>
+                    <article className="flex items-start gap-4 rounded-xl border border-dark-outline-variant bg-white p-5 shadow-sm transition hover:border-dark-primary">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-dark-primary text-white">
+                        <Icon size={20} />
+                      </div>
+                      <div>
+                        <h2 className="font-headline text-base font-bold text-dark-on-surface">
+                          {card.title}
+                        </h2>
+                        <div className="mt-1 space-y-0.5 font-body text-sm text-dark-on-surface-variant">
+                          {card.lines.map((line) =>
+                            card.href ? (
+                              <a
+                                key={line}
+                                href={card.href}
+                                className="block font-medium text-dark-primary hover:text-brand-red"
+                              >
+                                {line}
+                              </a>
+                            ) : (
+                              <p key={line}>{line}</p>
+                            )
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  </StaggerItem>
+                );
+              })}
+            </StaggerGrid>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Contact Information */}
-            <div className="space-y-6">
-              {/* Loading state */}
-              {isContactLoading && (
-                <p className="text-gray-400">
-                  Loading contact details...
+          <ScrollReveal direction="scale" className="lg:col-span-7">
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-4 rounded-2xl border border-dark-outline-variant bg-white p-6 shadow-lg sm:p-8"
+            >
+              <div className="border-b border-dark-outline-variant/60 pb-4">
+                <h2 className="font-headline text-2xl font-bold text-dark-on-surface">
+                  Send Us a <span className="text-brand-red">Message</span>
+                </h2>
+                <p className="mt-1 font-body text-sm text-dark-on-surface-variant">
+                  Share your project requirements or reseller inquiry and our team will respond within 24 hours.
                 </p>
-              )}
-
-              {/* Error state */}
-              {isContactError && (
-                <p role="alert" className="text-red-400">
-                  Unable to load contact details. Please try again later.
-                </p>
-              )}
-
-              {/* Address */}
-              {!isContactLoading && !isContactError && (
-                <>
-                  <div className="flex items-start space-x-4">
-                    <MapPin
-                      className="text-blue-400 flex-shrink-0"
-                      size={24}
-                    />
-
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">
-                        Address
-                      </h3>
-
-                      <p className="text-gray-400">
-                        {addressLines.length > 0
-                          ? addressLines.map((line, index) => (
-                            <React.Fragment key={index}>
-                              {line}
-                              {index !== addressLines.length - 1 && <br />}
-                            </React.Fragment>
-                          ))
-                          : "Address not available"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Phone */}
-                  <div className="flex items-start space-x-4">
-                    <Phone
-                      className="text-blue-400 flex-shrink-0"
-                      size={24}
-                    />
-
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">
-                        Phone
-                      </h3>
-
-                      <p className="text-gray-400">
-                        {contact?.phone || "Phone number not available"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Email */}
-                  <div className="flex items-start space-x-4">
-                    <Mail
-                      className="text-blue-400 flex-shrink-0"
-                      size={24}
-                    />
-
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">
-                        Email
-                      </h3>
-
-                      <p className="text-gray-400">
-                        {contact?.email || "Email not available"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Business Hours */}
-                  <div className="flex items-start space-x-4">
-                    <Clock
-                      className="text-blue-400 flex-shrink-0"
-                      size={24}
-                    />
-
-                    <div>
-                      <h3 className="font-semibold text-lg mb-2">
-                        Business Hours
-                      </h3>
-
-                      <p className="text-gray-400">
-                        {businessHours.weekdays || ""}
-                      </p>
-
-                      <p className="text-gray-400">
-                        {businessHours.saturday || ""}
-                      </p>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Existing Contact Form */}
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              <input
-                name="name"
-                required
-                type="text"
-                placeholder="Your Name"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white"
-              />
-
-              <input
-                name="email"
-                required
-                type="email"
-                placeholder="Your Email"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white"
-              />
-
-              <input
-                name="subject"
-                required
-                type="text"
-                placeholder="Subject"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white"
-              />
-
-              <textarea
-                name="message"
-                required
-                rows="5"
-                placeholder="Your Message"
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:border-blue-400 text-white"
-              />
-
-              <button
-                type="submit"
-                disabled={contactMutation.isPending}
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-3 px-6 rounded-lg transition"
-              >
-                {contactMutation.isPending
-                  ? "Sending..."
-                  : "Send Message"}
-              </button>
+              </div>
 
               {contactMutation.isSuccess && (
-                <p role="status" className="text-green-400">
-                  Your message has been sent.
+                <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+                  Thank you! Your message has been sent. Our team will get back to you soon.
                 </p>
               )}
 
               {contactMutation.isError && (
-                <p role="alert" className="text-red-400">
-                  {contactMutation.error?.message ||
-                    "Unable to send your message. Please try again."}
+                <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
+                  {contactMutation.error?.response?.data?.message ||
+                    "Could not send message right now. Please email info@globalinfotechindia.com."}
                 </p>
               )}
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-dark-on-surface-variant">
+                    Your Name
+                  </label>
+                  <input
+                    name="name"
+                    required
+                    minLength={2}
+                    type="text"
+                    placeholder="John Doe"
+                    className="mt-1.5 w-full rounded-lg border border-dark-outline-variant bg-white px-4 py-2.5 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-dark-on-surface-variant">
+                    Your Email
+                  </label>
+                  <input
+                    name="email"
+                    required
+                    type="email"
+                    placeholder="you@example.com"
+                    className="mt-1.5 w-full rounded-lg border border-dark-outline-variant bg-white px-4 py-2.5 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-dark-on-surface-variant">
+                  Subject
+                </label>
+                <input
+                  name="subject"
+                  required
+                  minLength={2}
+                  type="text"
+                  placeholder="Project inquiry / Reseller partnership"
+                  className="mt-1.5 w-full rounded-lg border border-dark-outline-variant bg-white px-4 py-2.5 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-dark-on-surface-variant">
+                  Message
+                </label>
+                <textarea
+                  name="message"
+                  required
+                  minLength={5}
+                  rows={5}
+                  placeholder="Tell us about your project, timeline, or questions..."
+                  className="mt-1.5 w-full rounded-lg border border-dark-outline-variant bg-white px-4 py-2.5 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={contactMutation.isPending}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-cta-red to-cta-red-hover px-6 py-3 font-body text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-95 disabled:opacity-60 sm:w-auto"
+              >
+                <Send size={16} />
+                <span>{contactMutation.isPending ? "Sending..." : "Send Message"}</span>
+              </button>
             </form>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
-    </>
+    </main>
   );
-};
-
-export default ContactSection;
+}

@@ -1,113 +1,157 @@
 "use client";
 
-import React, { useEffect } from "react";
-import AOS from "aos";
-import "aos/dist/aos.css";
-
-import { ShieldCheck, ArrowUpRight } from "lucide-react";
-
+import { useQuery } from "@tanstack/react-query";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, FreeMode } from "swiper/modules";
+import { Autoplay, Navigation, Pagination } from "swiper/modules";
+import { BadgeCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import { getLandingImageUrl, getPartnersSection } from "../../services";
+import { getLandingIcon } from "../components/LandingIcons";
+import { ScrollReveal, TypewriterHeading, WordReveal } from "../components/ScrollReveal";
 
 import "swiper/css";
-import "swiper/css/free-mode";
+import "swiper/css/pagination";
 
-const partners = [
-  { name: "GIBC UK", desc: "Global India Business Corridor" },
-  { name: "Kanu Ventures", desc: "Powering the AI Economy" },
-  { name: "Felix-ITs", desc: "Felix IT Systems" },
-  { name: "Sarthi NGO", desc: "Sarthi Bahuuddeshiya Sanstha, Wardha" },
-  { name: "GIBC UK", desc: "Global India Business Corridor" },
-  { name: "Kanu Ventures", desc: "Powering the AI Economy" }
-];
+const FALLBACK_DATA = {
+  badge: "Trusted Partnerships",
+  title: "Powering Industry Leaders",
+  highlight: "Industry Leaders",
+  description:
+    "From innovative NGOs to global tech ventures, we help diverse organizations modernize their digital capabilities.",
+  certTitle: "Certified Enterprise Partner",
+  certSubtitle: "Authorized to deploy high-scale solutions worldwide",
+  partners: [
+    { name: "Global Infotech", iconName: "Building2", imageUrl: "" },
+    { name: "Kanu Ventures", iconName: "Landmark", imageUrl: "" },
+    { name: "GIBC UK", iconName: "Globe", imageUrl: "" },
+    { name: "Felix-ITs", iconName: "Terminal", imageUrl: "" },
+    { name: "Sarthi", iconName: "Handshake", imageUrl: "" },
+    { name: "CloudBridge India", iconName: "Cloud", imageUrl: "" },
+    { name: "MedCore Clinics", iconName: "Stethoscope", imageUrl: "" },
+    { name: "VidyaNet Group", iconName: "School", imageUrl: "" },
+    { name: "BharatMart Retail", iconName: "Store", imageUrl: "" },
+    { name: "AegisFin Systems", iconName: "ShieldCheck", imageUrl: "" },
+  ],
+};
 
 export default function PartnersSection() {
+  const { data } = useQuery({
+    queryKey: ["partnersContent"],
+    queryFn: getPartnersSection,
+    staleTime: 60 * 1000,
+  });
 
-  useEffect(() => {
-    AOS.init({
-      duration: 1000,
-      once: true
-    });
-  }, []);
+  const section = data?.partners?.length ? data : FALLBACK_DATA;
+  const partners = section.partners;
 
   return (
-    <section className="relative py-10 bg-[#020617] text-white overflow-hidden">
-
-      {/* Heading */}
-      <div className="text-center mb-16">
-        <h2 className="text-5xl font-black">
-          Trusted by the
-          <span className="block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
-            Industry Giants
-          </span>
-        </h2>
-      </div>
-
-      {/* Continuous Swiper */}
-      <Swiper
-        modules={[Autoplay, FreeMode]}
-        slidesPerView={"auto"}
-        spaceBetween={30}
-        loop={true}
-        freeMode={true}
-        speed={6000}
-        autoplay={{
-          delay: 0,
-          disableOnInteraction: false
-        }}
-        allowTouchMove={true}
-      >
-
-        {partners.map((partner, index) => (
-          <SwiperSlide key={index} style={{ width: "260px" }}>
-
-            <div className="group relative">
-
-              {/* Glow */}
-              <div className="absolute -inset-3 rounded-[3rem] bg-gradient-to-r from-blue-600/30 to-purple-600/30 blur-2xl opacity-0 group-hover:opacity-100 transition duration-700"></div>
-
-              {/* Card */}
-              <div className="relative z-10 h-40 flex flex-col items-center justify-center rounded-[2rem] border border-white/10 bg-white/[0.04] backdrop-blur-xl transition-all duration-500 group-hover:-translate-y-3 group-hover:scale-105 cursor-pointer">
-
-                <span className="text-2xl font-black text-gray-400 group-hover:text-blue-400 transition">
-                  {partner.name}
-                </span>
-
-                <p className="text-gray-500 text-xs mt-2 opacity-0 group-hover:opacity-100 transition">
-                  {partner.desc}
-                </p>
-
-                <div className="absolute top-5 right-5 opacity-0 group-hover:opacity-100 transition">
-                  <ArrowUpRight size={22} className="text-blue-400" />
-                </div>
-
-              </div>
-
-            </div>
-
-          </SwiperSlide>
-        ))}
-
-      </Swiper>
-
-      {/* Badge */}
-      <div className="mt-24 flex justify-center">
-        <div className="flex items-center gap-6 px-10 py-6 rounded-[3rem] bg-white/5 border border-white/10 backdrop-blur-xl">
-
-          <div className="p-4 bg-emerald-500/20 rounded-full animate-pulse">
-            <ShieldCheck className="text-emerald-400" size={35} />
+    <section className="overflow-x-clip border-t border-dark-outline-variant bg-dark-background py-20 lg:py-24">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-4 sm:px-6 lg:px-8">
+        <ScrollReveal>
+          <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
+            <span className="rounded-full bg-dark-primary px-3.5 py-1 font-body text-xs font-bold uppercase tracking-wider text-dark-on-primary shadow-md">
+              {section.badge}
+            </span>
+            <TypewriterHeading
+              text={section.title}
+              highlight={section.highlight}
+              className="text-balance font-headline text-3xl font-bold text-dark-on-surface md:text-5xl md:leading-[54px]"
+            />
+            <WordReveal
+              text={section.description}
+              className="font-body text-sm text-dark-on-surface-variant sm:text-base"
+            />
           </div>
+        </ScrollReveal>
 
-          <div>
-            <p className="text-lg font-black">Certified Enterprise Partner</p>
-            <p className="text-gray-400">
-              Authorized to deploy high-scale solutions worldwide
-            </p>
+        {/* Partner Logo Swiper */}
+        <div className="flex flex-col gap-6">
+          <Swiper
+            key={partners.length}
+            modules={[Autoplay, Navigation, Pagination]}
+            slidesPerView={2}
+            spaceBetween={16}
+            speed={650}
+            grabCursor
+            loop={partners.length > 5}
+            autoplay={{
+              delay: 3200,
+              disableOnInteraction: false,
+              pauseOnMouseEnter: true,
+            }}
+            navigation={{
+              prevEl: ".partner-prev",
+              nextEl: ".partner-next",
+            }}
+            pagination={{
+              el: ".partner-pagination",
+              clickable: true,
+            }}
+            breakpoints={{
+              640: { slidesPerView: 3 },
+              1024: { slidesPerView: 5 },
+            }}
+            className="w-full overflow-hidden !pb-2"
+          >
+            {partners.map((partner, idx) => {
+              const Icon = getLandingIcon(partner.iconName, "Building2");
+              const imgSrc = getLandingImageUrl(partner.imageUrl);
+              return (
+                <SwiperSlide key={`${partner.name}-${idx}`} className="!h-auto">
+                  <div className="flex h-full min-h-[120px] flex-col items-center justify-center gap-2.5 rounded-lg border border-dark-outline-variant bg-dark-surface-container p-5 text-center shadow-md transition-all hover:-translate-y-0.5 hover:border-dark-primary">
+                    {imgSrc ? (
+                      <img
+                        src={imgSrc}
+                        alt={partner.name}
+                        className="h-10 w-auto max-w-[110px] object-contain"
+                      />
+                    ) : (
+                      <Icon size={28} className="text-dark-primary" />
+                    )}
+                    <span className="font-headline text-base font-semibold text-dark-on-surface">
+                      {partner.name}
+                    </span>
+                  </div>
+                </SwiperSlide>
+              );
+            })}
+          </Swiper>
+
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              aria-label="Previous partners"
+              className="partner-prev inline-flex h-9 w-9 items-center justify-center rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface shadow-sm transition-colors hover:bg-dark-primary hover:text-dark-on-primary"
+            >
+              <ChevronLeft size={17} />
+            </button>
+            <div className="partner-pagination flex !w-auto items-center gap-2 [&_.swiper-pagination-bullet-active]:!w-6 [&_.swiper-pagination-bullet-active]:!rounded-full [&_.swiper-pagination-bullet-active]:!bg-dark-primary [&_.swiper-pagination-bullet]:h-2 [&_.swiper-pagination-bullet]:w-2 [&_.swiper-pagination-bullet]:cursor-pointer [&_.swiper-pagination-bullet]:rounded-full [&_.swiper-pagination-bullet]:bg-dark-outline-variant [&_.swiper-pagination-bullet]:opacity-100 [&_.swiper-pagination-bullet]:transition-all" />
+            <button
+              type="button"
+              aria-label="Next partners"
+              className="partner-next inline-flex h-9 w-9 items-center justify-center rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface shadow-sm transition-colors hover:bg-dark-primary hover:text-dark-on-primary"
+            >
+              <ChevronRight size={17} />
+            </button>
           </div>
-
         </div>
-      </div>
 
+        {/* Certified Enterprise Partner Badge */}
+        <ScrollReveal direction="scale" className="mx-auto">
+          <div className="inline-flex items-center gap-4 rounded-xl border border-dark-primary bg-gradient-to-r from-dark-secondary-container to-dark-primary px-6 py-4 shadow-xl">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-dark-on-primary/30 bg-dark-on-primary/15 text-dark-on-primary">
+              <BadgeCheck size={22} />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-headline text-base font-semibold text-dark-on-primary">
+                {section.certTitle}
+              </span>
+              <span className="font-body text-sm text-dark-on-primary-container">
+                {section.certSubtitle}
+              </span>
+            </div>
+          </div>
+        </ScrollReveal>
+      </div>
     </section>
   );
 }

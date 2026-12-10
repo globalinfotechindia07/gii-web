@@ -1,21 +1,22 @@
-import React from 'react'
-import About from './About'
-import Map from './Map'
-import DigitalIndia from './DigitalIndia'
-import Value from './Value'
-import { title } from 'node:process'
+import React from "react";
+import About from "./About";
+import Map from "./Map";
+import DigitalIndia from "./DigitalIndia";
+import Value from "./Value";
 
-function page() {
+export const metadata = {
+  title: "About Us - Global Infotech India",
+  description:
+    "Learn about Global Infotech India — our mission, Digital India initiatives, core values, and Nagpur headquarters.",
+};
+
+export default function AboutPage() {
   return (
-    <div>
-      <title>About Us - GII</title>
-    <About/>
-    <DigitalIndia/>
-    <Value/>
-    <Map/>
-
-    </div>
-  )
+    <main>
+      <About />
+      <DigitalIndia />
+      <Value />
+      <Map />
+    </main>
+  );
 }
-
-export default page

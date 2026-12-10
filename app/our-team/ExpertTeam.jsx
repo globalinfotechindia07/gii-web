@@ -1,111 +1,99 @@
-
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { getPublicExperts, getTeamImageUrl } from "../../services";
+import { StaggerGrid, StaggerItem, TypewriterHeading } from "../components/ScrollReveal";
 
-const ExpertTeam = () => {
-  const { data, isLoading, isError } = useQuery({
+const FALLBACK_EXPERTS = [
+  {
+    initials: "DT",
+    name: "Dinesh Tawade",
+    role: "Engineering",
+    designation: "TEAM LEAD",
+    image: "",
+    bio: "Leads the development team with expertise in building end-to-end web applications using modern frontend and backend technologies.",
+  },
+  {
+    initials: "RN",
+    name: "Riddhi Nahate",
+    role: "Mobile Engineering",
+    designation: "FLUTTER DEVELOPER",
+    image: "",
+    bio: "Specializes in building smooth, cross-platform mobile applications using Flutter for iOS and Android.",
+  },
+  {
+    initials: "TS",
+    name: "Tarun Sharma",
+    role: "Engineering",
+    designation: "FULL-STACK ENGINEER",
+    image: "/images/Tarun Sharma.jpeg",
+    bio: "Engineers scalable APIs, database architectures, and responsive interfaces across enterprise SaaS products.",
+  },
+];
+
+export default function ExpertTeam() {
+  const { data } = useQuery({
     queryKey: ["publicExperts"],
     queryFn: getPublicExperts,
+    staleTime: 60 * 1000,
   });
 
-  const experts = data?.data || [];
+  const experts = data?.data?.length ? data.data : FALLBACK_EXPERTS;
 
   return (
-    <section className="relative bg-[#0b0f2a] py-24 px-6 md:px-20 text-center overflow-hidden">
-      <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-600/10 blur-[140px] rounded-full" />
+    <section className="border-t border-dark-outline-variant bg-dark-background py-16 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <div className="mb-12 text-center">
+          <span className="rounded-full bg-dark-primary px-4 py-1 font-body text-xs font-bold uppercase tracking-widest text-white">
+            Experts
+          </span>
+          <TypewriterHeading
+            text="Meet Our Expert Team"
+            highlight="Expert Team"
+            className="mt-4 font-headline text-3xl font-bold text-dark-on-surface sm:text-4xl"
+          />
+        </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="inline-block border border-blue-500/30 text-blue-400 text-xs tracking-widest px-6 py-2 rounded-full mb-6 uppercase"
-      >
-        Experts
-      </motion.div>
-
-      <motion.h2
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="text-4xl md:text-5xl font-bold text-white mb-16"
-      >
-        Meet Our Expert Team
-      </motion.h2>
-
-      {isLoading ? (
-        <p className="text-gray-400">Loading expert team...</p>
-      ) : isError ? (
-        <p className="text-red-400">Unable to load expert team.</p>
-      ) : experts.length === 0 ? (
-        <p className="text-gray-400">Expert profiles coming soon.</p>
-      ) : (
-        <motion.div
-          variants={{
-            hidden: {},
-            visible: {
-              transition: { staggerChildren: 0.15 },
-            },
-          }}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
-        >
-          {experts.map((expert) => (
-            <motion.div
-              key={expert._id}
-              variants={{
-                hidden: { opacity: 0, y: 50 },
-                visible: {
-                  opacity: 1,
-                  y: 0,
-                  transition: { duration: 0.7 },
-                },
-              }}
-              whileHover={{ y: -12, scale: 1.03 }}
-              className="group relative bg-[#111633] p-8 rounded-2xl border border-gray-700 hover:border-blue-500 transition duration-300 overflow-hidden"
-            >
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition bg-gradient-to-br from-blue-500/10 to-indigo-500/10 blur-xl" />
-
-              <motion.div
-                animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-                className="relative w-20 h-20 rounded-full mx-auto mb-6 overflow-hidden border-2 border-blue-500"
-              >
-                {expert.image ? (
-                  <img
-                    src={getTeamImageUrl(expert.image)}
-                    alt={expert.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 text-2xl font-bold text-white">
-                    {expert.initials || expert.name.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-              </motion.div>
-
-              <h3 className="relative text-xl font-bold text-white mb-1">
-                {expert.name}
-              </h3>
-
-              <p className="relative text-blue-400 text-[11px] font-bold mb-4 tracking-wider">
-                {expert.role}
-              </p>
-
-              <p className="relative text-gray-400 text-sm leading-relaxed">
-                {expert.bio}
-              </p>
-            </motion.div>
-          ))}
-        </motion.div>
-      )}
+        <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {experts.map((member, idx) => {
+            const imgSrc = getTeamImageUrl(member.image);
+            const titleText = member.designation || member.role;
+            return (
+              <StaggerItem key={member._id || `${member.name}-${idx}`} index={idx} className="h-full">
+                <article className="flex h-full flex-col items-center rounded-xl border border-dark-outline-variant bg-dark-surface p-7 text-center shadow-md transition hover:border-dark-primary">
+                  {imgSrc ? (
+                    <div className="h-24 w-24 overflow-hidden rounded-full border-2 border-dark-primary p-0.5 shadow-sm">
+                      <img
+                        src={imgSrc}
+                        alt={member.name}
+                        className="h-full w-full rounded-full object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex h-24 w-24 items-center justify-center rounded-full bg-dark-primary font-headline text-2xl font-bold text-white shadow-sm">
+                      {member.initials || member.name?.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <h3 className="mt-5 font-headline text-xl font-bold text-dark-on-surface">
+                    {member.name}
+                  </h3>
+                  <p className="mt-1 font-body text-xs font-bold uppercase tracking-wider text-brand-red">
+                    {titleText}
+                  </p>
+                  {member.designation && member.role && member.designation !== member.role && (
+                    <span className="mt-1.5 rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium text-slate-600">
+                      {member.role}
+                    </span>
+                  )}
+                  <p className="mt-3 font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                    {member.bio}
+                  </p>
+                </article>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+      </div>
     </section>
   );
-};
-
-export default ExpertTeam;
+}

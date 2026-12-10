@@ -1,28 +1,30 @@
-
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Briefcase,
-  MapPin,
-  Clock,
   ArrowRight,
-  GraduationCap,
-  Users,
-  TrendingUp,
-  Sparkles,
-  X,
-  CheckCircle2,
+  Briefcase,
   Building2,
+  CheckCircle2,
+  Clock,
+  FileUp,
+  GraduationCap,
+  MapPin,
+  Sparkles,
+  TrendingUp,
+  Users,
+  X,
 } from "lucide-react";
-
+import { getCareerJobs, submitCareerApplication } from "@/services/careers";
 import {
-  getCareerJobs,
-  submitCareerApplication,
-} from "@/services/careers";
+  StaggerGrid,
+  StaggerItem,
+  TypewriterHeading,
+  WordReveal,
+} from "../components/ScrollReveal";
+import TechBackground from "../components/TechBackground";
 
-// WHY JOIN US DATA
 const WHY_JOIN_US = [
   {
     title: "Learning opportunities",
@@ -50,751 +52,573 @@ const WHY_JOIN_US = [
   },
 ];
 
-// REVEAL ON SCROLL
-function RevealOnScroll({ children, className = "", delay = 0 }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
+const INITIAL_FORM = {
+  name: "",
+  email: "",
+  phone: "",
+  linkedinUrl: "",
+  yearsOfExperience: "",
+  projectsCompleted: "",
+  currentOrganization: "",
+  portfolio: "",
+  message: "",
+};
 
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.12 }
-    );
-
-    observer.observe(el);
-
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-out ${visible
-        ? "opacity-100 translate-y-0"
-        : "opacity-0 translate-y-7"
-        } ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
+const getJobId = (job) => String(job?._id || job?.id || "");
 
 export default function CareersPage() {
   const [selectedDept, setSelectedDept] = useState("All");
-
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [jobError, setJobError] = useState("");
 
   const [selectedJob, setSelectedJob] = useState(null);
   const [submitted, setSubmitted] = useState(false);
-
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [resumeFile, setResumeFile] = useState(null);
+  const [formData, setFormData] = useState(INITIAL_FORM);
 
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    portfolio: "",
-    message: "",
-  });
-
-  const departments = [
-    "All",
-    "Engineering",
-    "Design",
-    "Operations & BPO",
-    "Growth & Sales",
-  ];
-
-  // FETCH CAREER JOBS FROM BACKEND
   useEffect(() => {
     let active = true;
-
     const fetchJobs = async () => {
       try {
         setLoading(true);
-        setJobError("");
-
         const result = await getCareerJobs();
-
-        if (active) {
-          setJobs(result.data || []);
+        if (active && Array.isArray(result?.data)) {
+          setJobs(result.data);
         }
-      } catch (error) {
-        if (active) {
-          setJobError(
-            error.message || "Unable to load open positions."
-          );
-        }
+      } catch {
+        if (active) setJobs([]);
       } finally {
-        if (active) {
-          setLoading(false);
-        }
+        if (active) setLoading(false);
       }
     };
-
     fetchJobs();
-
     return () => {
       active = false;
     };
   }, []);
 
-  // FILTER JOBS BY DEPARTMENT
+  const departments = useMemo(() => {
+    const unique = Array.from(new Set(jobs.map((j) => j.department).filter(Boolean)));
+    return ["All", ...unique];
+  }, [jobs]);
+
   const filteredJobs =
     selectedDept === "All"
       ? jobs
-      : jobs.filter(
-        (job) => job.department === selectedDept
-      );
+      : jobs.filter((job) => job.department === selectedDept);
 
-  // OPEN APPLICATION MODAL
   const handleOpenApply = (job) => {
     setSelectedJob(job);
     setSubmitted(false);
     setSubmitError("");
   };
 
-  // CLOSE APPLICATION MODAL
   const handleCloseModal = () => {
     if (submitting) return;
-
     setSelectedJob(null);
     setSubmitted(false);
     setSubmitError("");
-
-    setFormData({
-      name: "",
-      email: "",
-      phone: "",
-      portfolio: "",
-      message: "",
-    });
+    setResumeFile(null);
+    setFormData(INITIAL_FORM);
   };
 
-  // SUBMIT APPLICATION TO BACKEND
+  const handlePositionChange = (nextJobId) => {
+    const found = jobs.find((j) => getJobId(j) === nextJobId);
+    if (found) setSelectedJob(found);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (!selectedJob?._id) {
-      setSubmitError("Invalid job selection.");
-      return;
-    }
-
+    if (!selectedJob) return;
     try {
       setSubmitting(true);
       setSubmitError("");
 
-      const result = await submitCareerApplication({
-        jobId: selectedJob._id,
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
-        portfolio: formData.portfolio,
-        message: formData.message,
-      });
-
-      if (result?.success) {
-        setSubmitted(true);
-      } else {
-        setSubmitError(
-          result?.message ||
-          "Application submission failed. Please try again."
-        );
+      const fd = new FormData();
+      fd.append("jobId", getJobId(selectedJob));
+      fd.append("position", selectedJob.title);
+      fd.append("name", formData.name.trim());
+      fd.append("email", formData.email.trim());
+      fd.append("phone", formData.phone.trim());
+      fd.append("linkedinUrl", formData.linkedinUrl.trim());
+      fd.append("yearsOfExperience", formData.yearsOfExperience.trim());
+      fd.append("projectsCompleted", formData.projectsCompleted.trim());
+      fd.append("currentOrganization", formData.currentOrganization.trim());
+      fd.append("portfolio", formData.portfolio.trim());
+      fd.append("message", formData.message.trim());
+      if (resumeFile) {
+        fd.append("resume", resumeFile);
       }
-    } catch (error) {
-      setSubmitError(
-        error.message || "Application submission failed."
-      );
+
+      await submitCareerApplication(fd);
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(err?.message || "Failed to submit application. Please check your details.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <main className="min-h-screen bg-slate-950 text-white overflow-x-hidden pt-24 sm:pt-28">
-
-      {/* CUSTOM ANIMATIONS */}
-      <style jsx global>{`
-        @keyframes heroFadeUp {
-          0% {
-            opacity: 0;
-            transform: translateY(22px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-
-        @keyframes floatSlow {
-          0%,
-          100% {
-            transform: translateY(0px) scale(1);
-          }
-          50% {
-            transform: translateY(-14px) scale(1.03);
-          }
-        }
-
-        .animate-hero-1 {
-          animation: heroFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1)
-            forwards;
-        }
-
-        .animate-hero-2 {
-          opacity: 0;
-          animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1)
-            0.14s forwards;
-        }
-
-        .animate-hero-3 {
-          opacity: 0;
-          animation: heroFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1)
-            0.28s forwards;
-        }
-
-        .animate-float-slow {
-          animation: floatSlow 8s ease-in-out infinite;
-        }
-      `}</style>
-
-      {/* 1. HERO SECTION */}
-      <section className="relative py-16 sm:py-24 lg:py-28 border-b border-white/10">
-
-        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[380px] w-[720px] max-w-[95vw] rounded-full bg-blue-600/20 blur-3xl animate-float-slow" />
-
-        <div className="pointer-events-none absolute bottom-0 right-10 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl" />
-
-        <div className="relative mx-auto w-full max-w-[1440px] xl:max-w-[1536px] px-4 sm:px-8 lg:px-12 xl:px-16">
-
-          <div className="max-w-4xl">
-
-            <div className="animate-hero-1 inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-4 py-1.5 text-xs sm:text-sm font-semibold text-blue-400 backdrop-blur">
-              <Sparkles size={15} />
-              <span>Join Our Team</span>
-            </div>
-
-            <h1 className="animate-hero-2 mt-6 text-4xl sm:text-5xl md:text-6xl xl:text-7xl font-extrabold tracking-tight leading-[1.08]">
-              Build your career with{" "}
-              <span className="bg-gradient-to-r from-blue-400 via-blue-500 to-cyan-400 bg-clip-text text-transparent">
-                GII
-              </span>
-            </h1>
-
-            <p className="animate-hero-2 mt-6 max-w-2xl text-base sm:text-lg lg:text-xl text-gray-300 leading-relaxed">
-              At Global Infotech India, we bring together problem
-              solvers, builders, and operators to deliver reliable
-              technology, automation, and digital excellence.
-            </p>
-
-            <div className="animate-hero-3 mt-9 flex flex-wrap items-center gap-4">
-
-              <a
-                href="#open-positions"
-                className="group inline-flex items-center gap-2.5 rounded-xl bg-blue-600 px-6 py-3.5 sm:px-7 sm:py-4 text-sm sm:text-base font-bold text-white shadow-lg shadow-blue-600/25 transition-all duration-300 hover:bg-blue-500 hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <span>Explore opportunities</span>
-                <ArrowRight
-                  size={18}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </a>
-
-              <a
-                href="#why-join-us"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 sm:px-7 sm:py-4 text-sm sm:text-base font-semibold text-gray-200 backdrop-blur transition-all duration-300 hover:border-white/30 hover:bg-white/10"
-              >
-                <span>Why join GII</span>
-              </a>
-
-            </div>
-          </div>
+    <main className="min-h-screen bg-dark-background text-dark-on-surface">
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b border-dark-outline-variant bg-gradient-to-b from-dark-background via-dark-surface to-dark-background py-16 text-center lg:py-20">
+        <TechBackground variant="hero" />
+        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <span className="rounded-full bg-dark-primary px-4 py-1.5 font-body text-xs font-bold uppercase tracking-widest text-dark-on-primary shadow-md">
+            Careers at GII
+          </span>
+          <TypewriterHeading
+            as="h1"
+            immediate
+            speed={48}
+            text="Build the Future With Us"
+            highlight="Future"
+            className="font-headline text-4xl font-extrabold tracking-tight text-dark-on-surface sm:text-5xl"
+          />
+          <WordReveal
+            text="Join a passionate engineering and product team building scalable SaaS, web, mobile, and AI solutions from Nagpur for the world."
+            className="max-w-2xl font-body text-base leading-relaxed text-dark-on-surface-variant sm:text-lg"
+          />
         </div>
       </section>
 
-      {/* 2. OPEN POSITIONS SECTION */}
-      <section
-        id="open-positions"
-        className="py-16 sm:py-24 lg:py-28 border-b border-white/10"
-      >
-        <div className="mx-auto w-full max-w-[1440px] xl:max-w-[1536px] px-4 sm:px-8 lg:px-12 xl:px-16">
+      {/* Why Join Us */}
+      <section className="bg-dark-surface py-16 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 text-center">
+            <span className="font-body text-xs font-bold uppercase tracking-widest text-brand-red">
+              Life at Global Infotech India
+            </span>
+            <TypewriterHeading
+              text="Why Join Us"
+              highlight="Join Us"
+              className="mt-2 font-headline text-3xl font-bold text-dark-on-surface sm:text-4xl"
+            />
+          </div>
 
-          <RevealOnScroll className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 sm:mb-12">
+          <StaggerGrid className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {WHY_JOIN_US.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <StaggerItem key={item.title} index={idx} className="h-full">
+                  <article className="h-full rounded-xl border border-dark-outline-variant bg-white p-6 shadow-md transition hover:border-dark-primary">
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-md bg-dark-primary text-white">
+                      <Icon size={21} />
+                    </div>
+                    <h3 className="font-headline text-lg font-bold text-dark-on-surface">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                      {item.description}
+                    </p>
+                  </article>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
+        </div>
+      </section>
 
+      {/* Open Positions */}
+      <section className="border-t border-dark-outline-variant bg-dark-background py-16 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-blue-400">
-                Open Roles
+              <span className="font-body text-xs font-bold uppercase tracking-widest text-brand-red">
+                Openings
               </span>
-
-              <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                Open Positions
-              </h2>
-
-              <p className="mt-3 max-w-2xl text-sm sm:text-base text-gray-400">
-                Explore current openings across engineering,
-                design, operations, and growth.
-              </p>
+              <TypewriterHeading
+                text="Open Positions"
+                highlight="Positions"
+                className="mt-2 font-headline text-3xl font-bold text-dark-on-surface sm:text-4xl"
+              />
             </div>
 
-            {/* DEPARTMENT FILTERS */}
             <div className="flex flex-wrap gap-2">
-              {departments.map((dept) => {
-                const active = selectedDept === dept;
-
-                return (
-                  <button
-                    key={dept}
-                    type="button"
-                    onClick={() => setSelectedDept(dept)}
-                    className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold transition-all duration-200 ${active
-                      ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
-                      : "border border-white/10 bg-white/5 text-gray-300 hover:border-white/25 hover:bg-white/10 hover:text-white"
-                      }`}
-                  >
-                    {dept}
-                  </button>
-                );
-              })}
-            </div>
-
-          </RevealOnScroll>
-
-          {/* LOADING */}
-          {loading && (
-            <p className="py-10 text-center text-gray-400">
-              Loading open positions...
-            </p>
-          )}
-
-          {/* API ERROR */}
-          {jobError && !loading && (
-            <p
-              className="py-10 text-center text-red-400"
-              role="alert"
-            >
-              {jobError}
-            </p>
-          )}
-
-          {/* EMPTY JOBS */}
-          {!loading &&
-            !jobError &&
-            filteredJobs.length === 0 && (
-              <p className="py-10 text-center text-gray-400">
-                No open positions available.
-              </p>
-            )}
-
-          {/* JOB CARDS */}
-          {!loading && !jobError && filteredJobs.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
-
-              {filteredJobs.map((job, index) => (
-                <RevealOnScroll
-                  key={job._id}
-                  delay={index * 70}
+              {departments.map((dept) => (
+                <button
+                  key={dept}
+                  type="button"
+                  onClick={() => setSelectedDept(dept)}
+                  className={`rounded-md px-3.5 py-2 font-body text-xs font-semibold transition ${
+                    selectedDept === dept
+                      ? "bg-dark-primary text-white shadow-sm"
+                      : "border border-dark-outline-variant bg-white text-dark-on-surface-variant hover:border-dark-primary hover:text-dark-primary"
+                  }`}
                 >
-                  <article className="group h-full flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-7 backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-500/40 hover:bg-white/[0.07] hover:shadow-xl hover:shadow-blue-950/30">
+                  {dept}
+                </button>
+              ))}
+            </div>
+          </div>
 
+          {loading ? (
+            <div className="grid gap-4 md:grid-cols-2">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div
+                  key={i}
+                  className="h-44 animate-pulse rounded-xl border border-dark-outline-variant bg-dark-surface"
+                />
+              ))}
+            </div>
+          ) : filteredJobs.length === 0 ? (
+            <div className="rounded-xl border border-dark-outline-variant bg-dark-surface p-10 text-center">
+              <p className="font-body text-sm text-dark-on-surface-variant">
+                No open positions right now. Send your resume to{" "}
+                <a
+                  href="mailto:info@globalinfotechindia.com"
+                  className="font-semibold text-dark-primary underline"
+                >
+                  info@globalinfotechindia.com
+                </a>
+                .
+              </p>
+            </div>
+          ) : (
+            <StaggerGrid className="grid gap-6 md:grid-cols-2">
+              {filteredJobs.map((job, idx) => (
+                <StaggerItem key={getJobId(job) || job.title} index={idx} className="h-full">
+                  <article className="flex h-full flex-col justify-between gap-4 rounded-xl border border-dark-outline-variant bg-dark-surface p-6 shadow-md transition hover:border-dark-primary">
                     <div>
-                      <div className="flex items-start justify-between gap-3">
-
-                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600/15 border border-blue-500/25 px-3 py-1 text-xs font-semibold text-blue-300">
-                          <Building2 size={13} />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="rounded-full bg-dark-primary px-3 py-1 font-body text-[11px] font-bold uppercase text-white">
                           {job.department}
                         </span>
-
-                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/5 border border-white/10 px-3 py-1 text-xs font-medium text-gray-300">
-                          <Clock size={13} />
-                          {job.type}
+                        <span className="font-mono text-xs text-brand-red">
+                          {job.type || "Full-time"}
                         </span>
-
                       </div>
-
-                      <h3 className="mt-5 text-xl sm:text-2xl font-bold text-white group-hover:text-blue-300 transition-colors">
+                      <h3 className="mt-3 font-headline text-xl font-bold text-dark-on-surface">
                         {job.title}
                       </h3>
-
-                      <p className="mt-3 text-sm text-gray-400 leading-relaxed">
-                        {job.summary}
+                      <div className="mt-2 flex flex-wrap gap-4 font-body text-xs text-dark-on-surface-variant">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin size={14} className="text-dark-primary" />
+                          {job.location || "Nagpur"}
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock size={14} className="text-dark-primary" />
+                          {job.type || "Full-time"}
+                        </span>
+                      </div>
+                      <p className="mt-3 font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                        {job.summary || job.description}
                       </p>
                     </div>
 
-                    <div className="mt-6 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
-
-                      <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-300">
-
-                        <span className="inline-flex items-center gap-1.5">
-                          <Briefcase
-                            size={15}
-                            className="text-blue-400"
-                          />
-                          {job.department}
-                        </span>
-
-                        <span className="inline-flex items-center gap-1.5">
-                          <MapPin
-                            size={15}
-                            className="text-blue-400"
-                          />
-                          {job.location}
-                        </span>
-
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock
-                            size={15}
-                            className="text-blue-400"
-                          />
-                          {job.type}
-                        </span>
-
-                      </div>
-
+                    <div className="flex items-center justify-between border-t border-dark-outline-variant/60 pt-4">
                       <button
                         type="button"
                         onClick={() => handleOpenApply(job)}
-                        className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition-all duration-200 hover:bg-blue-500 hover:shadow-md hover:shadow-blue-600/30 cursor-pointer"
+                        className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-cta-red to-cta-red-hover px-4 py-2 font-body text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95"
                       >
-                        <span>Apply Now</span>
-                        <ArrowRight size={15} />
+                        <Briefcase size={15} />
+                        <span>View &amp; Apply</span>
+                        <ArrowRight size={14} />
                       </button>
-
+                      <Link
+                        href="/contact-section"
+                        className="font-body text-xs font-semibold text-dark-primary hover:underline"
+                      >
+                        Ask HR
+                      </Link>
                     </div>
                   </article>
-                </RevealOnScroll>
+                </StaggerItem>
               ))}
-
-            </div>
+            </StaggerGrid>
           )}
-
         </div>
       </section>
 
-      {/* 3. WHY JOIN US SECTION */}
-      <section
-        id="why-join-us"
-        className="py-16 sm:py-24 lg:py-28"
-      >
-        <div className="mx-auto w-full max-w-[1440px] xl:max-w-[1536px] px-4 sm:px-8 lg:px-12 xl:px-16">
-
-          <RevealOnScroll className="max-w-3xl mb-12 sm:mb-14">
-
-            <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-blue-400">
-              Culture & Benefits
-            </span>
-
-            <h2 className="mt-2 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-              Why Join Us
-            </h2>
-
-            <p className="mt-3 text-sm sm:text-base lg:text-lg text-gray-400">
-              We build an environment where talented people can
-              learn fast, collaborate openly, and grow long-term
-              careers.
-            </p>
-
-          </RevealOnScroll>
-
-          {/* BENEFIT CARDS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 lg:gap-8">
-
-            {WHY_JOIN_US.map((item, idx) => {
-              const Icon = item.icon;
-
-              return (
-                <RevealOnScroll
-                  key={item.title}
-                  delay={idx * 80}
-                >
-                  <div className="group h-full rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 sm:p-7 backdrop-blur-md transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-500/40">
-
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600/15 border border-blue-500/30 text-blue-400 transition-transform duration-300 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white">
-                      <Icon size={22} />
-                    </div>
-
-                    <h3 className="mt-6 text-lg sm:text-xl font-bold text-white">
-                      {item.title}
-                    </h3>
-
-                    <p className="mt-3 text-sm text-gray-400 leading-relaxed">
-                      {item.description}
-                    </p>
-
-                  </div>
-                </RevealOnScroll>
-              );
-            })}
-
-          </div>
-
-          {/* BOTTOM CTA */}
-          <RevealOnScroll
-            delay={150}
-            className="mt-14 lg:mt-16"
-          >
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 rounded-2xl border border-blue-500/25 bg-blue-600/10 p-6 sm:p-8 lg:p-10 backdrop-blur-md">
-
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
-                  Don’t see a role that matches right now?
-                </h3>
-
-                <p className="mt-1.5 text-sm sm:text-base text-gray-300">
-                  Reach out to Global Infotech India and share
-                  how you can add value.
-                </p>
-              </div>
-
-              <Link
-                href="/connect"
-                className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-blue-500 shrink-0"
-              >
-                <span>Get in Touch</span>
-                <ArrowRight size={16} />
-              </Link>
-
-            </div>
-          </RevealOnScroll>
-
-        </div>
-      </section>
-
-      {/* 4. APPLY NOW MODAL */}
+      {/* Full Description + Application Modal */}
       {selectedJob && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="apply-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-3 backdrop-blur-xs sm:p-5"
+          onMouseDown={(e) => e.target === e.currentTarget && handleCloseModal()}
         >
-          <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-white/15 bg-slate-900 p-6 sm:p-8 text-white shadow-2xl">
-
-            {/* CLOSE BUTTON */}
-            <button
-              type="button"
-              onClick={handleCloseModal}
-              disabled={submitting}
-              aria-label="Close application modal"
-              className="absolute right-4 top-4 rounded-lg border border-white/10 bg-white/5 p-2 text-gray-300 transition hover:bg-white/10 hover:text-white cursor-pointer disabled:opacity-50"
-            >
-              <X size={18} />
-            </button>
-
-            {/* SUCCESS MESSAGE */}
-            {submitted ? (
-              <div className="py-6 text-center">
-
-                <CheckCircle2 className="mx-auto h-14 w-14 text-blue-400" />
-
-                <h3 className="mt-4 text-2xl font-bold">
-                  Application Submitted
-                </h3>
-
-                <p className="mt-2 text-sm text-gray-300">
-                  Thank you,{" "}
-                  <span className="font-semibold text-white">
-                    {formData.name || "Applicant"}
-                  </span>
-                  . Your interest for{" "}
-                  <span className="font-semibold text-blue-400">
-                    {selectedJob.title}
-                  </span>{" "}
-                  has been noted.
+          <div className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-dark-outline-variant bg-white shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-dark-outline-variant px-5 py-4 sm:px-6">
+              <div>
+                <p className="font-body text-xs font-bold uppercase tracking-wider text-brand-red">
+                  {selectedJob.department} · {selectedJob.location} · {selectedJob.type}
                 </p>
+                <h3 className="mt-1 font-headline text-xl font-bold text-dark-on-surface sm:text-2xl">
+                  {selectedJob.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Close modal"
+                onClick={handleCloseModal}
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
+            {submitted ? (
+              <div className="px-6 py-12 text-center">
+                <CheckCircle2 size={46} className="mx-auto text-emerald-600" />
+                <h4 className="mt-4 font-headline text-xl font-bold text-dark-on-surface">
+                  Application Received!
+                </h4>
+                <p className="mx-auto mt-2 max-w-md font-body text-sm text-dark-on-surface-variant">
+                  Thank you for applying for <strong>{selectedJob.title}</strong>. Our HR team has received your resume and details and will reach out soon.
+                </p>
                 <button
                   type="button"
                   onClick={handleCloseModal}
-                  className="mt-6 inline-flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-500 cursor-pointer"
+                  className="mt-6 rounded-md bg-dark-primary px-6 py-2.5 text-sm font-semibold text-white"
                 >
-                  Done
+                  Close
                 </button>
-
               </div>
             ) : (
-              <>
-                {/* JOB INFORMATION */}
-                <span className="text-xs font-bold uppercase tracking-wider text-blue-400">
-                  {selectedJob.department} • {selectedJob.type}
-                </span>
+              <div className="grid flex-1 overflow-y-auto lg:grid-cols-[0.95fr_1.25fr]">
+                {/* Left Column: Full Job Description */}
+                <div className="border-b border-dark-outline-variant bg-slate-50/80 p-5 sm:p-6 lg:border-b-0 lg:border-r">
+                  <p className="text-xs font-bold uppercase tracking-wider text-dark-primary">
+                    Role Overview
+                  </p>
+                  <p className="mt-2 font-body text-sm leading-relaxed text-slate-700">
+                    {selectedJob.summary}
+                  </p>
 
-                <h3
-                  id="apply-modal-title"
-                  className="mt-1 text-xl sm:text-2xl font-bold"
-                >
-                  Apply for {selectedJob.title}
-                </h3>
-
-                <p className="mt-1 text-xs sm:text-sm text-gray-400">
-                  Location: {selectedJob.location}
-                </p>
-
-                {/* APPLICATION FORM */}
-                <form
-                  onSubmit={handleSubmit}
-                  className="mt-5 space-y-4"
-                >
-
-                  {/* FULL NAME */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
-                      Full Name *
-                    </label>
-
-                    <input
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          name: e.target.value,
-                        })
-                      }
-                      placeholder="Enter your full name"
-                      className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-                    />
-                  </div>
-
-                  {/* EMAIL AND PHONE */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
-                        Email Address *
-                      </label>
-
-                      <input
-                        type="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            email: e.target.value,
-                          })
-                        }
-                        placeholder="you@example.com"
-                        className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-                      />
+                  {selectedJob.description && (
+                    <div className="mt-5">
+                      <p className="text-xs font-bold uppercase tracking-wider text-dark-primary">
+                        Full Job Description
+                      </p>
+                      <p className="mt-2 whitespace-pre-line font-body text-sm leading-relaxed text-slate-700">
+                        {selectedJob.description}
+                      </p>
                     </div>
+                  )}
 
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
-                        Phone Number *
-                      </label>
-
-                      <input
-                        type="tel"
-                        required
-                        value={formData.phone}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            phone: e.target.value,
-                          })
-                        }
-                        placeholder="+91 98765 43210"
-                        className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-                      />
+                  {Array.isArray(selectedJob.requirements) && selectedJob.requirements.length > 0 && (
+                    <div className="mt-5">
+                      <p className="text-xs font-bold uppercase tracking-wider text-dark-primary">
+                        Requirements
+                      </p>
+                      <ul className="mt-2 space-y-2 text-sm text-slate-700">
+                        {selectedJob.requirements.map((req, idx) => (
+                          <li key={idx} className="flex items-start gap-2">
+                            <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-dark-primary" />
+                            <span>{req}</span>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
+                  )}
+                </div>
 
-                  </div>
-
-                  {/* PORTFOLIO */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
-                      Portfolio / LinkedIn / Resume Link
-                    </label>
-
-                    <input
-                      type="url"
-                      value={formData.portfolio}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          portfolio: e.target.value,
-                        })
-                      }
-                      placeholder="https://linkedin.com/in/your-profile"
-                      className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-                    />
-                  </div>
-
-                  {/* SHORT NOTE */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
-                      Short Note
-                    </label>
-
-                    <textarea
-                      rows={3}
-                      value={formData.message}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          message: e.target.value,
-                        })
-                      }
-                      placeholder="Tell us briefly about your experience..."
-                      className="w-full rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm text-white placeholder-gray-500 focus:border-blue-500 focus:outline-none"
-                    />
-                  </div>
-
-                  {/* SUBMISSION ERROR */}
+                {/* Right Column: Application Form */}
+                <form onSubmit={handleSubmit} className="space-y-4 p-5 sm:p-6">
                   {submitError && (
-                    <p
-                      className="text-sm text-red-400"
-                      role="alert"
-                    >
+                    <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
                       {submitError}
                     </p>
                   )}
 
-                  {/* FORM BUTTONS */}
-                  <div className="pt-2 flex items-center justify-end gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                      Position Applying For *
+                    </label>
+                    <select
+                      required
+                      value={getJobId(selectedJob)}
+                      onChange={(e) => handlePositionChange(e.target.value)}
+                      className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                    >
+                      {jobs.map((j) => (
+                        <option key={getJobId(j)} value={getJobId(j)}>
+                          {j.title} ({j.department})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                      Full Name *
+                    </label>
+                    <input
+                      required
+                      placeholder="Enter your full name"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                    />
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                        Email Address *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="you@example.com"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                        Phone Number *
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="+91 98765 43210"
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                      Upload Resume (PDF / DOC / DOCX) *
+                    </label>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-dark-primary/50 bg-blue-50/40 px-3.5 py-2 text-xs font-semibold text-dark-primary hover:bg-blue-50">
+                        <FileUp size={15} />
+                        <span>{resumeFile ? resumeFile.name : "Choose Resume from Device"}</span>
+                        <input
+                          type="file"
+                          required={!resumeFile}
+                          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                          className="hidden"
+                          onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
+                        />
+                      </label>
+                      {resumeFile && (
+                        <button
+                          type="button"
+                          onClick={() => setResumeFile(null)}
+                          className="text-xs font-semibold text-rose-600 hover:underline"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                      LinkedIn Profile URL
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://www.linkedin.com/in/your-profile"
+                      value={formData.linkedinUrl}
+                      onChange={(e) => setFormData({ ...formData, linkedinUrl: e.target.value })}
+                      className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                    />
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                        Years of Experience *
+                      </label>
+                      <input
+                        required
+                        placeholder="e.g. Fresher / 2 Years"
+                        value={formData.yearsOfExperience}
+                        onChange={(e) =>
+                          setFormData({ ...formData, yearsOfExperience: e.target.value })
+                        }
+                        className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                        Projects Completed *
+                      </label>
+                      <input
+                        required
+                        placeholder="e.g. 5"
+                        value={formData.projectsCompleted}
+                        onChange={(e) =>
+                          setFormData({ ...formData, projectsCompleted: e.target.value })
+                        }
+                        className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                      Current Company / College Details *
+                    </label>
+                    <input
+                      required
+                      placeholder="Current company name or college & degree"
+                      value={formData.currentOrganization}
+                      onChange={(e) =>
+                        setFormData({ ...formData, currentOrganization: e.target.value })
+                      }
+                      className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                      Portfolio / GitHub URL (Optional)
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://github.com/..."
+                      value={formData.portfolio}
+                      onChange={(e) => setFormData({ ...formData, portfolio: e.target.value })}
+                      className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase text-dark-on-surface-variant">
+                      Why do you want to join GII?
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      className="mt-1 w-full rounded-md border border-dark-outline-variant bg-white px-3 py-2 text-sm text-dark-on-surface outline-none focus:border-dark-primary"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2 border-t border-dark-outline-variant pt-4">
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      disabled={submitting}
-                      className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-gray-300 transition hover:bg-white/10 cursor-pointer disabled:opacity-50"
+                      className="rounded-md border border-dark-outline-variant px-4 py-2 text-sm font-semibold text-dark-on-surface-variant hover:bg-slate-50"
                     >
                       Cancel
                     </button>
-
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-blue-500 cursor-pointer disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-md bg-dark-primary px-5 py-2 text-sm font-semibold text-white hover:bg-dark-primary-container disabled:opacity-50"
                     >
-                      {submitting
-                        ? "Submitting..."
-                        : "Submit Application"}
+                      <Building2 size={15} />
+                      {submitting ? "Submitting..." : "Submit Application"}
                     </button>
-
                   </div>
-
                 </form>
-              </>
+              </div>
             )}
-
           </div>
         </div>
       )}
-
     </main>
   );
 }

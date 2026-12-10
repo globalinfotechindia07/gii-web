@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,10 +24,10 @@ function Categories() {
   const rows = query.data?.items || [];
   const isAdmin = queryClientUserRole(client) !== "SUPER_ADMIN";
   return <><PageHeading eyebrow="Catalog" title="Product Categories" description="Categories organize the products that contain reseller projects." />
-    {error && <ErrorText error={error} />}{message && <p className="mb-3 text-sm text-green-300">{message}</p>}
+    {error && <ErrorText error={error} />}{message && <p className="mb-3 text-sm font-medium text-emerald-700">{message}</p>}
     {query.isPending ? <Loading /> : <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-      <Panel><Table columns={["Category", "Products", "Status", "Actions"]} rows={rows} renderRow={(row) => <tr key={row.id}><Cell><p className="font-medium text-white">{row.name}</p><p className="text-xs text-slate-500">/{row.slug}</p></Cell><Cell>{row._count?.products ?? 0}</Cell><Cell><Badge tone={row.isActive ? "green" : "red"}>{row.isActive ? "ACTIVE" : "INACTIVE"}</Badge></Cell><Cell><div className="flex gap-2"><button className={secondaryButtonClass} onClick={() => setEditing(row)}>Edit</button><button className={dangerButtonClass} disabled={isAdmin || remove.isPending} onClick={() => remove.mutate(row.id)}>Delete</button></div></Cell></tr>} empty="No categories yet." /></Panel>
-      <Panel><h2 className="mb-4 font-semibold text-white">{editing ? "Edit category" : "Add category"}</h2><form className="space-y-4" onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); mutation.mutate({ id: editing?.id, body: { name: data.get("name"), isActive: data.get("isActive") === "true" } }); }}><Field label="Name"><input name="name" required minLength={2} defaultValue={editing?.name || ""} className={inputClass} /></Field><Field label="Status"><select name="isActive" defaultValue={editing?.isActive === false ? "false" : "true"} className={inputClass}><option value="true">Active</option><option value="false">Inactive</option></select></Field><div className="flex gap-2">{!isAdmin && <button disabled={mutation.isPending} className={buttonClass}>{mutation.isPending ? "Saving..." : editing ? "Save changes" : "Add category"}</button>}{editing && <button type="button" className={secondaryButtonClass} onClick={() => setEditing(null)}>Cancel</button>}</div></form>{isAdmin && <p className="mt-3 text-xs text-amber-300">Category changes are restricted to Super Admin by the backend.</p>}</Panel>
+      <Panel><Table columns={["Category", "Products", "Status", "Actions"]} rows={rows} renderRow={(row) => <tr key={row.id}><Cell><p className="font-medium text-slate-900">{row.name}</p><p className="text-xs text-slate-500">/{row.slug}</p></Cell><Cell>{row._count?.products ?? 0}</Cell><Cell><Badge tone={row.isActive ? "green" : "red"}>{row.isActive ? "ACTIVE" : "INACTIVE"}</Badge></Cell><Cell><div className="flex gap-2"><button className={secondaryButtonClass} onClick={() => setEditing(row)}>Edit</button><button className={dangerButtonClass} disabled={isAdmin || remove.isPending} onClick={() => remove.mutate(row.id)}>Delete</button></div></Cell></tr>} empty="No categories yet." /></Panel>
+      <Panel><h2 className="mb-4 font-semibold text-slate-900">{editing ? "Edit category" : "Add category"}</h2><form className="space-y-4" onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); mutation.mutate({ id: editing?.id, body: { name: data.get("name"), isActive: data.get("isActive") === "true" } }); }}><Field label="Name"><input name="name" required minLength={2} defaultValue={editing?.name || ""} className={inputClass} /></Field><Field label="Status"><select name="isActive" defaultValue={editing?.isActive === false ? "false" : "true"} className={inputClass}><option value="true">Active</option><option value="false">Inactive</option></select></Field><div className="flex gap-2">{!isAdmin && <button disabled={mutation.isPending} className={buttonClass}>{mutation.isPending ? "Saving..." : editing ? "Save changes" : "Add category"}</button>}{editing && <button type="button" className={secondaryButtonClass} onClick={() => setEditing(null)}>Cancel</button>}</div></form>{isAdmin && <p className="mt-3 text-xs text-amber-700">Category changes are restricted to Super Admin by the backend.</p>}</Panel>
     </div>}
   </>;
 }
@@ -220,7 +220,7 @@ function Products() {
                 renderRow={(row) => (
                   <tr key={row.id}>
                     <Cell>
-                      <p className="font-medium text-white">
+                      <p className="font-medium text-slate-900">
                         {row.name}
                       </p>
 
@@ -289,7 +289,7 @@ function Products() {
         </Panel>
 
         <Panel>
-          <h2 className="mb-4 font-semibold text-white">
+          <h2 className="mb-4 font-semibold text-slate-900">
             {editing ? "Edit product" : "Add product"}
           </h2>
 
@@ -341,12 +341,12 @@ function Products() {
                 name="image"
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
-                className="mt-2 block w-full text-sm text-slate-400"
+                className="mt-2 block w-full text-sm text-slate-600"
               />
             </Field>
 
             {editing?.image && (
-              <p className="text-xs text-green-300">
+              <p className="text-xs font-medium text-emerald-700">
                 Existing product image is uploaded.
                 Select another image to replace it.
               </p>

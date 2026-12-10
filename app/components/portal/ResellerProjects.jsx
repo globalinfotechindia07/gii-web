@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { apiClient, apiGet, apiPost, downloadFile } from "../../../services";
+import { apiGet, apiPost, downloadFile, getMarketplaceProductImageBlob } from "../../../services";
 import {
   Badge,
   ErrorText,
@@ -456,9 +456,8 @@ function MarketplaceImage({ productId, alt, className }) {
     if (!productId) return;
     let currentUrl;
     let active = true;
-    apiClient
-      .get(`/reseller/marketplace/products/${productId}/image`, { responseType: "blob" })
-      .then(({ data }) => {
+    getMarketplaceProductImageBlob(productId)
+      .then((data) => {
         currentUrl = URL.createObjectURL(data);
         if (active) setSrc(currentUrl);
         else URL.revokeObjectURL(currentUrl);

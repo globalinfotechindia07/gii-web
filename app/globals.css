@@ -1,8 +1,54 @@
 @import "tailwindcss";
 
+@theme {
+  --color-accent: #0F2D7A;
+  --color-accent-bright: #1E40AF;
+  --color-brand-red: #DC2626;
+  --color-red-on-dark: #FF7582;
+  --color-cta-red: #DC2626;
+  --color-on-cta-red: #FFFFFF;
+  --color-cta-red-hover: #B91C1C;
+  --color-success: #059669;
+  --color-warning: #D97706;
+  --color-dark-primary: #0B2466;
+  --color-dark-on-primary: #FFFFFF;
+  --color-dark-primary-container: #16378F;
+  --color-dark-on-primary-container: #DBEAFE;
+  --color-dark-secondary: #1D4ED8;
+  --color-dark-on-secondary: #FFFFFF;
+  --color-dark-secondary-container: #091B4C;
+  --color-dark-on-secondary-container: #EFF6FF;
+  --color-dark-background: #FFFFFF;
+  --color-dark-on-background: #0F172A;
+  --color-dark-surface: #F8FAFC;
+  --color-dark-surface-dim: #091B4C;
+  --color-dark-surface-bright: #FFFFFF;
+  --color-dark-surface-container-lowest: #FFFFFF;
+  --color-dark-surface-container-low: #F8FAFC;
+  --color-dark-surface-container: #FFFFFF;
+  --color-dark-surface-container-high: #F1F5F9;
+  --color-dark-surface-container-highest: #E2E8F0;
+  --color-dark-on-surface: #0F172A;
+  --color-dark-surface-variant: #EFF6FF;
+  --color-dark-on-surface-variant: #334155;
+  --color-dark-outline: #64748B;
+  --color-dark-outline-variant: #CBD5E1;
+
+  --font-display: var(--font-syne), sans-serif;
+  --font-headline: var(--font-syne), sans-serif;
+  --font-title: var(--font-jakarta), sans-serif;
+  --font-body: var(--font-jakarta), sans-serif;
+  --font-label: var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-mono-code), monospace;
+}
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 html,
@@ -10,53 +56,18 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  overflow-x: clip;
 }
 
 * {
   box-sizing: border-box;
 }
 
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), Arial, Helvetica, sans-serif;
 }
-
-
-h2{
-  font-size: 55px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -1px;
-  text-align: center;
-
-  background: linear-gradient(90deg, #ffffff 0%, #5FA8FF 45%, #9B6DFF 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-@media (max-width:768px){
-  h2{
-    font-size: 40px;
-  }
-}
-
-
-
-
-
-
-
-
 
 .portal-content h2 {
   font-size: inherit;

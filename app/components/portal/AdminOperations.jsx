@@ -48,7 +48,7 @@ function AdminManagement() {
   return <>
     <PageHeading eyebrow="Access control" title="Admin Management" description="Create and manage staff admin accounts. Only Super Admin can change admin accounts." />
     <Panel className="mb-5">
-      <h2 className="mb-4 text-lg font-semibold text-white">{form.id ? "Edit admin account" : "Create admin account"}</h2>
+      <h2 className="mb-4 text-lg font-semibold text-slate-900">{form.id ? "Edit admin account" : "Create admin account"}</h2>
       <form className="grid gap-3 md:grid-cols-2 xl:grid-cols-4" onSubmit={(event) => { event.preventDefault(); setFormError(null); save.mutate(); }}>
         <input className={inputClass} aria-label="Admin name" placeholder="Full name" required minLength={2} maxLength={100} value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
         <input className={inputClass} type="email" aria-label="Admin email" placeholder="Email address" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
@@ -57,7 +57,7 @@ function AdminManagement() {
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -73,10 +73,10 @@ function AdminManagement() {
       <ErrorText error={query.error} />{changeStatus.isError && <ErrorText error={changeStatus.error} />}
       {query.isPending ? <Loading /> : query.isError ? null : <>
         <Table columns={["Admin", "Status", "Created", "Actions"]} rows={query.data?.items || []} renderRow={(admin) => <tr key={admin.id}>
-          <Cell><p className="font-medium text-white">{admin.name}</p><p className="text-xs text-slate-500">{admin.email}</p></Cell>
+          <Cell><p className="font-medium text-slate-900">{admin.name}</p><p className="text-xs text-slate-500">{admin.email}</p></Cell>
           <Cell><Badge tone={admin.isActive ? "green" : "red"}>{admin.isActive ? "ACTIVE" : "INACTIVE"}</Badge></Cell>
           <Cell>{new Date(admin.createdAt).toLocaleDateString()}</Cell>
-          <Cell><div className="flex flex-wrap gap-2"><button className={secondaryButtonClass} onClick={() => { setForm({ id: admin.id, name: admin.name, email: admin.email, password: "" }); setFormError(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button><button className={admin.isActive ? "rounded-lg border border-red-900 px-3 py-2 text-sm text-red-300 hover:bg-red-950/50 disabled:opacity-50" : secondaryButtonClass} disabled={changeStatus.isPending} onClick={() => changeStatus.mutate({ id: admin.id, isActive: !admin.isActive })}>{changeStatus.isPending ? "Saving..." : admin.isActive ? "Deactivate" : "Activate"}</button></div></Cell>
+          <Cell><div className="flex flex-wrap gap-2"><button className={secondaryButtonClass} onClick={() => { setForm({ id: admin.id, name: admin.name, email: admin.email, password: "" }); setFormError(null); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button><button className={admin.isActive ? "rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50" : secondaryButtonClass} disabled={changeStatus.isPending} onClick={() => changeStatus.mutate({ id: admin.id, isActive: !admin.isActive })}>{changeStatus.isPending ? "Saving..." : admin.isActive ? "Deactivate" : "Activate"}</button></div></Cell>
         </tr>} empty="No admin accounts found." />
         <Pager page={page} totalPages={query.data?.meta?.totalPages || 1} onChange={setPage} />
       </>}
@@ -98,15 +98,15 @@ function SettingsPage() {
     {query.isPending ? <Loading /> : query.isError ? <ErrorText error={query.error} /> : <Panel className="w-full lg:max-w-4xl xl:max-w-5xl 2xl:max-w-6xl">
       <div className="space-y-5 sm:space-y-6">
         <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
-          <label className="flex items-start justify-between gap-3 text-sm text-slate-200 sm:items-center sm:gap-4">Notify staff when a reseller adds a lead
-            <input type="checkbox" checked={settings.notify_admin_new_lead === "true"} disabled={!canManage} onChange={(e) => set("notify_admin_new_lead", e.target.checked ? "true" : "false")} className="h-5 w-5 shrink-0 accent-blue-500 sm:h-4 sm:w-4" />
+          <label className="flex items-start justify-between gap-3 text-sm font-medium text-slate-700 sm:items-center sm:gap-4">Notify staff when a reseller adds a lead
+            <input type="checkbox" checked={settings.notify_admin_new_lead === "true"} disabled={!canManage} onChange={(e) => set("notify_admin_new_lead", e.target.checked ? "true" : "false")} className="h-5 w-5 shrink-0 accent-blue-600 sm:h-4 sm:w-4" />
           </label>
         </div>
         <div className="grid gap-5 md:grid-cols-2 md:gap-6">
-          <label className="block text-sm text-slate-300">Commission type<select value={settings.commission_type || "NONE"} disabled={!canManage} onChange={(e) => set("commission_type", e.target.value)} className={inputClass}><option value="NONE">No commission</option><option value="PERCENT">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
-          <label className="block text-sm text-slate-300">Commission value<input type="number" min="0" step="0.01" value={settings.commission_value ?? "0"} disabled={!canManage} onChange={(e) => set("commission_value", e.target.value)} className={inputClass} /></label>
+          <label className="block text-sm font-medium text-slate-700">Commission type<select value={settings.commission_type || "NONE"} disabled={!canManage} onChange={(e) => set("commission_type", e.target.value)} className={inputClass}><option value="NONE">No commission</option><option value="PERCENT">Percentage</option><option value="FIXED">Fixed amount</option></select></label>
+          <label className="block text-sm font-medium text-slate-700">Commission value<input type="number" min="0" step="0.01" value={settings.commission_value ?? "0"} disabled={!canManage} onChange={(e) => set("commission_value", e.target.value)} className={inputClass} /></label>
         </div>
-        {message && <p role="status" className="text-sm text-slate-300">{message}</p>}
+        {message && <p role="status" className="text-sm font-medium text-emerald-700">{message}</p>}
         {canManage && <button onClick={() => mutation.mutate()} disabled={mutation.isPending} className={`${buttonClass} w-full sm:w-auto`}>{mutation.isPending ? "Saving..." : "Save settings"}</button>}
       </div>
     </Panel>}
@@ -119,7 +119,7 @@ function NotificationsPage() {
   const mutation = useMutation({ mutationFn: (id) => id ? apiPatch(`/notifications/${id}/read`, {}) : apiPatch("/notifications/read-all", {}), onSuccess: () => client.invalidateQueries({ queryKey: ["portalNotifications"] }) });
   const items = query.data?.items || [];
   return <><PageHeading eyebrow="Inbox" title="Notifications" description={`${query.data?.unread || 0} unread notifications.`} action={<button className={secondaryButtonClass} disabled={!query.data?.unread || mutation.isPending} onClick={() => mutation.mutate(null)}>Mark all read</button>} />
-    <ErrorText error={query.error} />{query.isPending ? <Loading /> : <div className="space-y-3">{items.map((n) => <Panel key={n.id} className={`flex items-start justify-between gap-4 ${!n.isRead ? "border-blue-500/30" : ""}`}><div><div className="flex items-center gap-2"><h2 className="text-base font-semibold text-white">{n.title}</h2>{!n.isRead && <Badge tone="amber">New</Badge>}</div><p className="mt-1 text-sm text-slate-400">{n.message}</p><p className="mt-2 text-xs text-slate-500">{new Date(n.createdAt).toLocaleString()}</p></div>{!n.isRead && <button className={secondaryButtonClass} onClick={() => mutation.mutate(n.id)}>Mark read</button>}</Panel>)}{!items.length && <Panel>No notifications yet.</Panel>}</div>}
+    <ErrorText error={query.error} />{query.isPending ? <Loading /> : <div className="space-y-3">{items.map((n) => <Panel key={n.id} className={`flex flex-wrap items-start justify-between gap-4 ${!n.isRead ? "border-blue-300 bg-blue-50/30" : ""}`}><div><div className="flex items-center gap-2"><h2 className="text-base font-semibold text-slate-900">{n.title}</h2>{!n.isRead && <Badge tone="amber">New</Badge>}</div><p className="mt-1 text-sm text-slate-600">{n.message}</p><p className="mt-2 text-xs text-slate-500">{new Date(n.createdAt).toLocaleString()}</p></div>{!n.isRead && <button className={secondaryButtonClass} onClick={() => mutation.mutate(n.id)}>Mark read</button>}</Panel>)}{!items.length && <Panel>No notifications yet.</Panel>}</div>}
   </>;
 }
 
@@ -147,7 +147,7 @@ function SalesPage() {
   return <><PageHeading eyebrow="Business operations" title="Sales Management" description="Business-level sale records only. Customer and lead information is excluded by the backend." />
     <ErrorText error={query.error} />{mutation.isError && <ErrorText error={mutation.error} />}
     <Panel className="mb-4"><select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className={inputClass}><option value="">All sale statuses</option><option>CONFIRMED</option><option>REVERSED</option></select></Panel>
-    {query.isPending ? <Loading /> : <Panel><Table columns={["Sale", "Reseller", "Project", "Sale date", "Amount", "Commission", "Action"]} rows={rows} renderRow={(sale) => <tr key={sale.id}><Cell>#{sale.id}</Cell><Cell><p className="font-medium text-white">{sale.reseller?.user?.name || sale.reseller?.companyName || `Reseller ${sale.resellerId}`}</p><p className="text-xs text-slate-500">{sale.reseller?.companyName || ""}</p></Cell><Cell>{sale.project?.name || sale.product?.name || "—"}</Cell><Cell>{new Date(sale.saleDate).toLocaleDateString()}</Cell><Cell>{formatINR(sale.amount)}</Cell><Cell>{sale.commission ? `${formatINR(sale.commission.amount)} · ${sale.commission.status}` : "—"}</Cell><Cell>{sale.commission && canManage && <select disabled={mutation.isPending} defaultValue={sale.commission.status} onChange={(e) => mutation.mutate({ id: sale.commission.id, status: e.target.value })} className="rounded-md border border-white/10 bg-slate-950 px-2 py-1 text-xs"><option>PENDING</option><option>APPROVED</option><option>PAID</option></select>}</Cell></tr>} empty="No sales found." /><Pager page={page} totalPages={query.data?.meta?.totalPages || 1} onChange={setPage} /></Panel>}
+    {query.isPending ? <Loading /> : <Panel><Table columns={["Sale", "Reseller", "Project", "Sale date", "Amount", "Commission", "Action"]} rows={rows} renderRow={(sale) => <tr key={sale.id}><Cell>#{sale.id}</Cell><Cell><p className="font-medium text-slate-900">{sale.reseller?.user?.name || sale.reseller?.companyName || `Reseller ${sale.resellerId}`}</p><p className="text-xs text-slate-500">{sale.reseller?.companyName || ""}</p></Cell><Cell>{sale.project?.name || sale.product?.name || "—"}</Cell><Cell>{new Date(sale.saleDate).toLocaleDateString()}</Cell><Cell>{formatINR(sale.amount)}</Cell><Cell>{sale.commission ? `${formatINR(sale.commission.amount)} · ${sale.commission.status}` : "—"}</Cell><Cell>{sale.commission && canManage && <select disabled={mutation.isPending} defaultValue={sale.commission.status} onChange={(e) => mutation.mutate({ id: sale.commission.id, status: e.target.value })} className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"><option>PENDING</option><option>APPROVED</option><option>PAID</option></select>}</Cell></tr>} empty="No sales found." /><Pager page={page} totalPages={query.data?.meta?.totalPages || 1} onChange={setPage} /></Panel>}
   </>;
 }
 function ReportsPage() {
@@ -162,9 +162,9 @@ function ReportsPage() {
     ["Sales Amount", formatINR(summary.data?.salesAmount)],
   ];
   return <><PageHeading eyebrow="Business reporting" title="Reports & Analytics" description="Aggregated business reports. No lead/customer records are included." />
-    {summary.isError && <ErrorText error={summary.error} />}{summary.isPending ? <Loading /> : <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{cards.map(([label, value]) => <Panel key={label}><p className="text-xs text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold text-white">{value}</p></Panel>)}</div>}
-    <div className="grid gap-5 xl:grid-cols-2"><Panel><h2 className="mb-4 font-semibold text-white">Reseller performance (aggregates)</h2>{performance.isPending ? <Loading /> : performance.isError ? <ErrorText error={performance.error} /> : <Table columns={["Reseller", "Leads", "Conversions", "Sales"]} rows={performance.data?.items || []} renderRow={(r) => <tr key={r.resellerId}><Cell>{r.name}</Cell><Cell>{r.totalLeads}</Cell><Cell>{r.convertedLeads} ({r.conversionRate}%)</Cell><Cell>{formatINR(r.salesAmount)}</Cell></tr>} />}</Panel>
-      <Panel><h2 className="mb-4 font-semibold text-white">Sales by product</h2>{salesProducts.isPending ? <Loading /> : salesProducts.isError ? <ErrorText error={salesProducts.error} /> : <Table columns={["Product", "Sales", "Amount"]} rows={salesProducts.data?.items || []} renderRow={(r) => <tr key={r.productId || r.product}><Cell>{r.product}</Cell><Cell>{r.salesCount}</Cell><Cell>{formatINR(r.salesAmount)}</Cell></tr>} />}</Panel></div>
+    {summary.isError && <ErrorText error={summary.error} />}{summary.isPending ? <Loading /> : <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{cards.map(([label, value]) => <Panel key={label}><p className="text-xs font-medium text-slate-500">{label}</p><p className="mt-2 text-2xl font-bold text-slate-900">{value}</p></Panel>)}</div>}
+    <div className="grid gap-5 xl:grid-cols-2"><Panel><h2 className="mb-4 font-semibold text-slate-900">Reseller performance (aggregates)</h2>{performance.isPending ? <Loading /> : performance.isError ? <ErrorText error={performance.error} /> : <Table columns={["Reseller", "Leads", "Conversions", "Sales"]} rows={performance.data?.items || []} renderRow={(r) => <tr key={r.resellerId}><Cell>{r.name}</Cell><Cell>{r.totalLeads}</Cell><Cell>{r.convertedLeads} ({r.conversionRate}%)</Cell><Cell>{formatINR(r.salesAmount)}</Cell></tr>} />}</Panel>
+      <Panel><h2 className="mb-4 font-semibold text-slate-900">Sales by product</h2>{salesProducts.isPending ? <Loading /> : salesProducts.isError ? <ErrorText error={salesProducts.error} /> : <Table columns={["Product", "Sales", "Amount"]} rows={salesProducts.data?.items || []} renderRow={(r) => <tr key={r.productId || r.product}><Cell>{r.product}</Cell><Cell>{r.salesCount}</Cell><Cell>{formatINR(r.salesAmount)}</Cell></tr>} />}</Panel></div>
   </>;
 }
 

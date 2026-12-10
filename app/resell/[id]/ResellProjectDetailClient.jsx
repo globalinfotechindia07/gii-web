@@ -236,20 +236,20 @@ export default function ResellProjectDetailClient({ id }) {
   };
 
   return (
-    <main className="min-h-screen w-full overflow-x-hidden bg-[#030712] pb-16 pt-24 text-white sm:pt-28 lg:pt-32">
+    <main className="min-h-screen w-full overflow-x-hidden bg-dark-surface py-12 text-dark-on-surface sm:py-16">
 
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-6">
 
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 
           <Link
             href="/"
-            className="w-fit text-sm font-medium text-blue-300 hover:underline"
+            className="w-fit text-sm font-semibold text-dark-primary hover:text-brand-red hover:underline"
           >
             ← Back to Home
           </Link>
 
-          <span className="w-fit rounded-full border border-blue-500/30 bg-blue-950/70 px-3.5 py-1.5 text-xs font-semibold text-blue-300">
+          <span className="w-fit rounded-full border border-dark-primary/25 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-dark-primary">
             Selected for Resell: {validSelectedCount}
           </span>
 
@@ -257,13 +257,13 @@ export default function ResellProjectDetailClient({ id }) {
 
         {/* Primary Project Detail Card */}
 
-        <div className="w-full rounded-2xl border border-white/10 bg-slate-900/95 p-4 shadow-xl sm:p-6 md:p-8 lg:p-10">
+        <div className="w-full rounded-2xl border border-dark-outline-variant bg-white p-4 shadow-lg sm:p-6 md:p-8 lg:p-10">
 
-          <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center">
+          <div className="flex flex-col justify-between gap-4 border-b border-dark-outline-variant pb-6 md:flex-row md:items-center">
 
             <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
 
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-slate-950 p-1 sm:h-14 sm:w-14">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-dark-outline-variant bg-dark-surface p-1 sm:h-14 sm:w-14">
 
                 <Image
                   src={getSafeImageSrc(project.logoUrl || project.logo)}
@@ -281,35 +281,35 @@ export default function ResellProjectDetailClient({ id }) {
               <div className="min-w-0">
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="truncate text-xs font-bold uppercase tracking-widest text-blue-400">
+                  <p className="truncate text-xs font-bold uppercase tracking-widest text-brand-red">
                     {project.subHeading || "Project Details"}
                   </p>
                   {project.categoryName && (
-                    <span className="rounded-full border border-blue-400/30 bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-blue-200">
+                    <span className="rounded-full bg-dark-primary px-2.5 py-0.5 text-[11px] font-semibold text-white">
                       {project.categoryName}
                     </span>
                   )}
                 </div>
 
-                <h1 className="mt-1 break-words text-xl font-bold text-white sm:text-2xl lg:text-3xl">
+                <h1 className="mt-1 break-words font-headline text-xl font-bold text-dark-on-surface sm:text-2xl lg:text-3xl">
                   {project.name || "Project"}
                 </h1>
 
                 {(project.targetAudience || project.techStack || project.pricingModel) && (
-                  <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-slate-300">
+                  <div className="mt-2.5 flex flex-wrap gap-2 text-xs text-dark-on-surface-variant">
                     {project.targetAudience && (
-                      <span className="rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1">
-                        Audience: <strong className="text-white">{project.targetAudience}</strong>
+                      <span className="rounded-md border border-dark-outline-variant bg-dark-surface px-2.5 py-1">
+                        Audience: <strong className="text-dark-on-surface">{project.targetAudience}</strong>
                       </span>
                     )}
                     {project.techStack && (
-                      <span className="rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1">
-                        Tech: <strong className="text-white">{project.techStack}</strong>
+                      <span className="rounded-md border border-dark-outline-variant bg-dark-surface px-2.5 py-1">
+                        Tech: <strong className="text-dark-on-surface">{project.techStack}</strong>
                       </span>
                     )}
                     {project.pricingModel && (
-                      <span className="rounded-lg border border-white/10 bg-slate-950/70 px-2.5 py-1">
-                        Pricing: <strong className="text-white">{project.pricingModel}</strong>
+                      <span className="rounded-md border border-dark-outline-variant bg-dark-surface px-2.5 py-1">
+                        Pricing: <strong className="text-dark-on-surface">{project.pricingModel}</strong>
                       </span>
                     )}
                   </div>
@@ -320,7 +320,7 @@ export default function ResellProjectDetailClient({ id }) {
             </div>
 
             <label
-              className={`flex w-full items-center justify-center gap-3 rounded-xl border border-blue-400/40 bg-blue-950/35 px-4 py-3 text-sm font-semibold text-white transition sm:w-auto sm:justify-start ${
+              className={`flex w-full items-center justify-center gap-3 rounded-xl border border-dark-primary/30 bg-blue-50 px-4 py-3 text-sm font-semibold text-dark-primary transition sm:w-auto sm:justify-start ${
                 hasValidCurrentProjectId
                   ? "cursor-pointer hover:border-blue-400"
                   : "cursor-not-allowed opacity-50"
@@ -396,11 +396,11 @@ export default function ResellProjectDetailClient({ id }) {
 
               <div>
 
-                <h2 className="text-base font-semibold text-white">
+                <h2 className="font-headline text-base font-bold text-dark-on-surface">
                   Complete Project Details
                 </h2>
 
-                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-300">
+                <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-dark-on-surface-variant">
                   {project.description}
                 </p>
 
@@ -408,22 +408,22 @@ export default function ResellProjectDetailClient({ id }) {
 
               {project.highlightsHtml && (
                 <div>
-                  <h2 className="text-base font-semibold text-white">
-                    Key Points & Highlights
+                  <h2 className="font-headline text-base font-bold text-dark-on-surface">
+                    Key Points &amp; Highlights
                   </h2>
                   <div
-                    className="mt-3 rounded-xl border border-white/10 bg-slate-950/60 p-4 text-sm leading-relaxed text-slate-200 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-white [&_h3]:mb-1.5 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-blue-300 [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_a]:text-blue-400 [&_a]:underline"
+                    className="mt-3 rounded-xl border border-dark-outline-variant bg-dark-surface p-5 text-sm leading-relaxed text-dark-on-surface-variant [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-dark-on-surface [&_h3]:mb-1.5 [&_h3]:text-sm [&_h3]:font-semibold [&_h3]:text-dark-primary [&_ol]:list-decimal [&_ol]:space-y-1 [&_ol]:pl-5 [&_p]:mb-2 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5 [&_a]:text-dark-primary [&_a]:underline"
                     dangerouslySetInnerHTML={{ __html: project.highlightsHtml }}
                   />
                 </div>
               )}
 
               {project.notes && (
-                <div className="rounded-xl border border-blue-500/20 bg-blue-950/25 p-4">
-                  <h2 className="text-sm font-semibold text-blue-300">
+                <div className="rounded-xl border border-dark-primary/20 bg-blue-50/70 p-4">
+                  <h2 className="text-sm font-bold text-dark-primary">
                     Important Notes
                   </h2>
-                  <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-slate-300">
+                  <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-dark-on-surface-variant">
                     {project.notes}
                   </p>
                 </div>
@@ -465,10 +465,10 @@ export default function ResellProjectDetailClient({ id }) {
 
             </div>
 
-            <div className="min-w-0 h-fit rounded-2xl border border-white/10 bg-slate-950/85 p-5 shadow-lg sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
+            <div className="min-w-0 h-fit rounded-2xl border border-dark-outline-variant bg-dark-surface p-5 shadow-sm sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
 
-              <h2 className="text-base font-bold text-white">
-                Brochure, Demo & Resources
+              <h2 className="font-headline text-base font-bold text-dark-on-surface">
+                Brochure, Demo &amp; Resources
               </h2>
 
               <div className="mt-4 space-y-3">
@@ -478,7 +478,7 @@ export default function ResellProjectDetailClient({ id }) {
                     href={project.demoUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-dark-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-dark-primary-container"
                   >
                     <span>Open Live Demo</span>
                     <span aria-hidden="true">↗</span>
@@ -490,7 +490,7 @@ export default function ResellProjectDetailClient({ id }) {
                     href={project.brochureUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex w-full items-center justify-center rounded-xl border border-blue-500/40 bg-blue-950/40 px-4 py-2.5 text-sm font-semibold text-blue-300 transition hover:bg-blue-950/60"
+                    className="flex w-full items-center justify-center rounded-xl border border-dark-primary/30 bg-white px-4 py-2.5 text-sm font-semibold text-dark-primary transition hover:bg-blue-50"
                   >
                     Download / View Brochure
                   </a>
@@ -502,17 +502,17 @@ export default function ResellProjectDetailClient({ id }) {
                     href={u.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="block rounded-lg border border-white/15 bg-slate-900 px-3.5 py-2.5 text-sm transition hover:border-blue-400"
+                    className="block rounded-lg border border-dark-outline-variant bg-white px-3.5 py-2.5 text-sm transition hover:border-dark-primary"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-white">{u.label}</span>
+                      <span className="font-semibold text-dark-on-surface">{u.label}</span>
                       {u.type && (
-                        <span className="rounded bg-blue-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-blue-300">
+                        <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-dark-primary">
                           {u.type}
                         </span>
                       )}
                     </div>
-                    {u.note && <p className="mt-1 text-xs text-slate-400">{u.note}</p>}
+                    {u.note && <p className="mt-1 text-xs text-dark-on-surface-variant">{u.note}</p>}
                   </a>
                 ))}
 

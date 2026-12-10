@@ -6,6 +6,7 @@ import QuillEditor from "@/app/components/portal/QuillEditor";
 
 import {
     getCareerApplications,
+    getCareerResumeUrl,
     updateCareerApplicationStatus,
     deleteCareerApplication,
     getCareerEmailSettings,
@@ -408,11 +409,54 @@ export default function CareerApplicationsPage() {
 
                                 <p>
                                     <strong>Position:</strong>{" "}
-                                    {selected.job?.title}
+                                    {selected.position || selected.job?.title || "—"}
                                 </p>
 
                                 <p>
                                     <strong>Status:</strong> {selected.status}
+                                </p>
+
+                                <p>
+                                    <strong>Years of Experience:</strong>{" "}
+                                    {selected.yearsOfExperience || "Not provided"}
+                                </p>
+
+                                <p>
+                                    <strong>Projects Completed:</strong>{" "}
+                                    {selected.projectsCompleted || "Not provided"}
+                                </p>
+
+                                <p>
+                                    <strong>Current Company / College:</strong>{" "}
+                                    {selected.currentOrganization || "Not provided"}
+                                </p>
+
+                                <p>
+                                    <strong>Resume:</strong>{" "}
+                                    {selected.resumeUrl ? (
+                                        <a
+                                            href={getCareerResumeUrl(selected.resumeUrl)}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-blue-400 underline"
+                                        >
+                                            {selected.resumeName || "Download Resume"}
+                                        </a>
+                                    ) : "Not uploaded"}
+                                </p>
+
+                                <p>
+                                    <strong>LinkedIn:</strong>{" "}
+                                    {selected.linkedinUrl ? (
+                                        <a
+                                            href={selected.linkedinUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-blue-400 underline"
+                                        >
+                                            Open LinkedIn Profile
+                                        </a>
+                                    ) : "Not provided"}
                                 </p>
 
                                 <p>

@@ -1,9 +1,31 @@
-﻿import SiteChrome from "./components/SiteChrome";
+import SiteChrome from "./components/SiteChrome";
 
 import "./globals.css";
 import type { Metadata } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Syne } from "next/font/google";
 import Script from "next/script";
 import Providers from "./providers";
+
+const syne = Syne({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-syne",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  variable: "--font-mono-code",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "GII Web",
@@ -27,8 +49,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
+    <html
+      lang="en"
+      className={`${syne.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="bg-dark-background font-body text-dark-on-surface antialiased selection:bg-dark-primary selection:text-dark-on-primary">
         <Providers>
 
         {/* âœ… JSON-LD Structured Data for SEO */}

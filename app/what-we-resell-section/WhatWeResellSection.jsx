@@ -1,69 +1,52 @@
-
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { apiGet } from "../../services";
 import Image from "next/image";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { apiGet } from "../../services";
+import { ScrollReveal, StaggerGrid, StaggerItem, TypewriterHeading, WordReveal } from "../components/ScrollReveal";
+import TechBackground from "../components/TechBackground";
 
 const FALLBACK_PROJECTS = [
   {
     id: "1",
-    name: "Dronacharya ERP",
-    subHeading: "School & Campus Management Suite",
+    name: "Dental Clinic Management",
+    categoryName: "Healthcare",
+    subHeading: "Complete Dental & Patient Suite",
     description:
-      "Admissions, attendance, fees, examinations, and parent communication streamlined in one platform.",
-    logoUrl: "images/ERP.jpeg",
-    accentClass: "from-cyan-500 to-blue-600",
-    cardTintClass:
-      "from-[#0b2538] via-slate-900/95 to-slate-900/90 border-cyan-500/25",
+      "End-to-end dental practice platform for single clinics and multi-chair chains with records, billing, and follow-ups.",
+    pricingModel: "Annual Subscription",
+    techStack: "Next.js · MongoDB",
+    logoUrl: "/images/Dental Clinic.png",
   },
   {
     id: "2",
-    name: "Dental Clinic Management",
-    subHeading: "Appointments, Billing & Patient Records",
+    name: "School Management System",
+    categoryName: "Education",
+    subHeading: "Complete School ERP",
     description:
-      "Manage patient appointments, treatment histories, prescriptions, and clinic billing smoothly.",
-    logoUrl: "images/Dental Clinic.png",
-    accentClass: "from-fuchsia-500 to-rose-500",
-    cardTintClass:
-      "from-slate-900/95 via-slate-900/90 to-[#1a102b]/80 border-white/10",
+      "Manage student admissions, attendance, timetables, fee collection, and parent portals from one unified dashboard.",
+    pricingModel: "Annual / Lifetime",
+    techStack: "Next.js · Cloud ERP",
+    logoUrl: "/images/ERP.jpeg",
   },
   {
     id: "3",
-    name: "Gram Panchayat Portal",
-    subHeading: "Digital Citizen & Local Governance",
+    name: "Business ERP",
+    categoryName: "Enterprise",
+    subHeading: "Business Management Solution",
     description:
-      "Track local records, schemes, notices, and citizen service requests with transparent workflows.",
-    logoUrl: "images/gram-panchayat.png",
-    accentClass: "from-emerald-400 to-teal-600",
-    cardTintClass:
-      "from-slate-900/95 via-slate-900/90 to-[#0b2421]/80 border-white/10",
-  },
-];
-
-const CARD_ACCENTS = [
-  {
-    accentClass: "from-cyan-500 to-blue-600",
-    cardTintClass:
-      "from-[#0b2538] via-slate-900/95 to-slate-900/90 border-cyan-500/25",
-  },
-  {
-    accentClass: "from-fuchsia-500 to-rose-500",
-    cardTintClass:
-      "from-slate-900/95 via-slate-900/90 to-[#1a102b]/80 border-white/10",
-  },
-  {
-    accentClass: "from-emerald-400 to-teal-600",
-    cardTintClass:
-      "from-slate-900/95 via-slate-900/90 to-[#0b2421]/80 border-white/10",
+      "Manage business operations, billing workflows, team productivity, and client reporting at scale.",
+    pricingModel: "SaaS License",
+    techStack: "React · Node.js",
+    logoUrl: "/images/gram-panchayat.png",
   },
 ];
 
 export default function WhatWeResellSection() {
-  const sectionRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
+  const [slideIndex, setSlideIndex] = useState(0);
 
   const { data } = useQuery({
     queryKey: ["publicResellProjects"],
@@ -72,179 +55,182 @@ export default function WhatWeResellSection() {
   });
 
   const projects =
-    Array.isArray(data?.items) && data.items.length > 0
-      ? data.items
-      : FALLBACK_PROJECTS;
+    Array.isArray(data?.items) && data.items.length > 0 ? data.items : FALLBACK_PROJECTS;
 
-  // Trigger animations when section enters the viewport
-  useEffect(() => {
-    const section = sectionRef.current;
-
-    if (!section || isVisible) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsVisible(true);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      {
-        threshold: 0.12,
-      }
-    );
-
-    observer.observe(section);
-
-    return () => observer.disconnect();
-  }, [isVisible]);
+  const perSlide = 3;
+  const totalSlides = Math.max(1, Math.ceil(projects.length / perSlide));
+  const safeSlide = slideIndex % totalSlides;
+  const visibleProjects = projects.slice(safeSlide * perSlide, safeSlide * perSlide + perSlide);
 
   return (
     <section
-      id="what-we-resell"
-      ref={sectionRef}
-      className="w-full bg-[#030712] py-16 text-white sm:py-20"
+      id="catalog"
+      className="relative overflow-hidden border-y border-dark-outline-variant bg-dark-background py-20 lg:py-24"
     >
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
-        <div
-          className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
-          style={{
-            opacity: isVisible ? 1 : 0,
-            transform: isVisible ? "translateY(0)" : "translateY(35px)",
-            transition: "opacity 700ms ease, transform 700ms ease",
-          }}
-        >
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">
-              Partner Catalog
-            </p>
-
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Our Products and Services
-            </h2>
+      <TechBackground variant="subtle" />
+      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-10 px-3 sm:px-5 lg:px-6">
+        <ScrollReveal>
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="flex flex-col gap-3">
+              <span className="font-body text-xs font-bold uppercase tracking-[0.1em] text-brand-red">
+                Partner Catalog
+              </span>
+              <TypewriterHeading
+                text="Our Products & Services"
+                highlight="& Services"
+                className="text-balance font-headline text-3xl font-bold text-dark-on-surface md:text-5xl md:leading-[54px]"
+              />
+              <WordReveal
+                text="Ready-to-deploy white-label SaaS platforms you can launch or resell to your clients immediately."
+                className="max-w-xl font-body text-sm text-dark-on-surface-variant sm:text-base"
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/resell"
+                className="inline-flex items-center gap-2 rounded-md bg-dark-primary px-4 py-2.5 font-body text-sm font-semibold text-dark-on-primary shadow-md transition-colors hover:bg-dark-primary-container"
+              >
+                <span>View all &amp; select projects</span>
+              </Link>
+            </div>
           </div>
+        </ScrollReveal>
 
-          <Link
-            href="/resell"
-            className="inline-flex w-fit items-center rounded-xl border border-white/15 bg-slate-900/90 px-4 py-2.5 text-sm font-medium text-slate-200 transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-400/60 hover:bg-slate-800 hover:text-white"
-          >
-            View all & select projects
-          </Link>
-        </div>
-
-        {/* Project Cards */}
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project, index) => {
-            const palette = CARD_ACCENTS[index % CARD_ACCENTS.length];
-            const accentClass = project.accentClass || palette.accentClass;
-            const previewImage = project.images?.[0]?.url || project.logoUrl || project.logo || "/GII.png";
-            const logoImage = project.logoUrl || project.logo || "/GII.png";
+        {/* Product Cards Grid / Carousel */}
+        <StaggerGrid className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {visibleProjects.map((project, idx) => {
+            const previewImage =
+              project.images?.[0]?.url || project.logoUrl || project.logo || "/GII.png";
 
             return (
-              <article
-                key={project.id}
-                style={{
-                  opacity: isVisible ? 1 : 0,
-                  transform: isVisible
-                    ? "translateY(0) scale(1)"
-                    : "translateY(45px) scale(0.97)",
-                  transition: `opacity 650ms ease ${150 + index * 160}ms, transform 650ms ease ${150 + index * 160}ms`,
-                }}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-xl shadow-black/30 transition-all duration-300 hover:-translate-y-1.5 hover:border-blue-400/50 hover:shadow-[0_20px_45px_rgba(37,99,235,0.18)]"
-              >
-                {/* Top Preview Banner */}
-                <Link href={`/resell/${project.id}`} className="relative block h-48 w-full overflow-hidden bg-slate-950">
-                  <Image
-                    src={previewImage}
-                    alt={project.name || "Project preview"}
-                    width={640}
-                    height={360}
-                    unoptimized
-                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
-                  <div className="absolute left-4 top-4 flex flex-wrap gap-2">
+              <StaggerItem key={project.id} index={idx} className="h-full">
+                <article className="flex h-full flex-col justify-between overflow-hidden rounded-lg border border-dark-outline-variant bg-dark-surface-container shadow-lg transition-colors duration-150 hover:border-dark-primary">
+                <div>
+                  <Link
+                    href={`/resell/${project.id}`}
+                    className="relative block h-48 overflow-hidden bg-dark-surface-container-low"
+                  >
+                    <Image
+                      src={previewImage}
+                      alt={project.name || "Project preview"}
+                      width={640}
+                      height={360}
+                      unoptimized
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 via-transparent to-transparent" />
                     {(project.categoryName || project.category?.name) && (
-                      <span className="rounded-full border border-blue-400/30 bg-slate-950/80 px-3 py-1 text-[11px] font-semibold text-blue-200 backdrop-blur-md">
+                      <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-dark-primary/90 px-3 py-1 font-body text-xs font-bold text-white shadow-md backdrop-blur-md">
                         {project.categoryName || project.category?.name}
                       </span>
                     )}
-                  </div>
-                  <div className="absolute bottom-3 left-4 flex items-center gap-3">
-                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br p-0.5 shadow-lg ${accentClass}`}>
-                      <Image
-                        src={logoImage}
-                        alt={project.name || "Project logo"}
-                        width={96}
-                        height={96}
-                        unoptimized
-                        className="h-full w-full rounded-[10px] bg-slate-950 object-cover"
-                      />
-                    </div>
-                  </div>
-                </Link>
+                  </Link>
 
-                {/* Card Content */}
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <Link href={`/resell/${project.id}`} className="block">
-                      <h3 className="text-xl font-bold leading-snug text-white transition group-hover:text-blue-300">
-                        {project.name}
-                      </h3>
-                    </Link>
+                  <div className="flex flex-col gap-3 p-6">
+                    <header>
+                      <Link href={`/resell/${project.id}`}>
+                        <h3 className="font-headline text-[22px] font-bold leading-7 text-dark-on-surface transition-colors hover:text-dark-primary">
+                          {project.name}
+                        </h3>
+                      </Link>
+                      <p className="mt-1 font-body text-xs font-bold uppercase tracking-wider text-brand-red">
+                        {project.subHeading || project.categoryName || "Enterprise Solution"}
+                      </p>
+                    </header>
 
-                    <p className="mt-1 text-xs font-medium text-blue-300/90 sm:text-sm">
-                      {project.subHeading || project.categoryName || "Enterprise Solution"}
-                    </p>
-
-                    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-300/90">
-                      {project.description || "Complete reseller-ready solution with brochure and demo."}
+                    <p className="line-clamp-3 font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                      {project.description ||
+                        "Complete reseller-ready solution with brochure and demo."}
                     </p>
 
                     {(project.pricingModel || project.techStack) && (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2 pt-1">
                         {project.pricingModel && (
-                          <span className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-300">
+                          <span className="rounded-sm border border-dark-outline-variant bg-dark-surface-container-high px-2.5 py-1 font-mono text-xs text-dark-on-surface">
                             {project.pricingModel}
                           </span>
                         )}
                         {project.techStack && (
-                          <span className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-400">
+                          <span className="rounded-sm border border-dark-outline-variant bg-dark-surface-container-high px-2.5 py-1 font-mono text-xs text-dark-on-surface">
                             {project.techStack}
                           </span>
                         )}
                       </div>
                     )}
                   </div>
+                </div>
 
-                  {/* Card Footer */}
-                  <div className="mt-6 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                <footer className="flex items-center justify-between gap-4 border-t border-dark-outline-variant/50 bg-dark-surface-container-low/70 px-6 py-4">
+                  <Link
+                    href={`/resell/${project.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-dark-primary px-4 py-2 font-body text-sm font-semibold text-dark-on-primary transition-colors hover:bg-dark-primary-container"
+                  >
+                    <span>View &amp; Resell</span>
+                    <ArrowRight size={15} />
+                  </Link>
+                  {project.demoUrl ? (
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-body text-sm font-semibold text-dark-primary transition-colors hover:text-brand-red"
+                    >
+                      Live Demo
+                    </a>
+                  ) : (
                     <Link
                       href={`/resell/${project.id}`}
-                      className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-500 active:scale-95"
+                      className="font-body text-sm font-semibold text-dark-primary transition-colors hover:text-brand-red"
                     >
-                      <span>View & Resell</span>
-                      <span aria-hidden="true">→</span>
+                      Details
                     </Link>
-                    {project.demoUrl && (
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs font-semibold text-slate-300 underline-offset-4 transition hover:text-blue-300 hover:underline"
-                      >
-                        Live Demo
-                      </a>
-                    )}
-                  </div>
-                </div>
+                  )}
+                </footer>
               </article>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerGrid>
+
+        {/* Carousel Controls */}
+        {totalSlides > 1 && (
+          <div className="flex items-center justify-between gap-4">
+            <div role="group" aria-label="Slide controls" className="flex items-center gap-2">
+              {Array.from({ length: totalSlides }, (_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`Slide ${idx + 1}`}
+                  aria-current={idx === safeSlide ? "true" : "false"}
+                  onClick={() => setSlideIndex(idx)}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === safeSlide
+                      ? "w-8 bg-dark-primary"
+                      : "w-2 bg-dark-outline-variant hover:bg-dark-primary/70"
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous slide"
+                onClick={() => setSlideIndex((prev) => (prev - 1 + totalSlides) % totalSlides)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface shadow-sm transition-colors hover:border-dark-primary hover:bg-dark-primary hover:text-dark-on-primary"
+              >
+                <ArrowLeft size={17} />
+              </button>
+              <button
+                type="button"
+                aria-label="Next slide"
+                onClick={() => setSlideIndex((prev) => (prev + 1) % totalSlides)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface shadow-sm transition-colors hover:border-dark-primary hover:bg-dark-primary hover:text-dark-on-primary"
+              >
+                <ArrowRight size={17} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

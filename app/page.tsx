@@ -12,7 +12,7 @@ import WhyChooseUsCards from "./why-choose-us/WhyChooseUsCards";
 import FAQ from "./faq/FAQ";
 function page() {
   return (
-    <div>
+    <div className="w-full overflow-x-clip">
       <title>GII Global Infotech India</title>
 
       <HeroSection />
@@ -21,8 +21,8 @@ function page() {
       {/* <ProductsSection /> */}
       <WhyChooseUsHeader />
       <WhyChooseUsCards />
-      <ClientsSection />
       <PartnersSection />
+      <ClientsSection />
       <Connect />
       {/* <ContactSection /> */}
       <FAQ/>

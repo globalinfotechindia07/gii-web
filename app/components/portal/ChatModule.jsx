@@ -96,13 +96,14 @@ export default function ChatModule({ area = "admin" }) {
             ) : conversations.length === 0 ? (
               <p className="p-6 text-center text-sm text-slate-500">No resellers found.</p>
             ) : (
-              conversations.map((c) => {
+              conversations.map((c, idx) => {
                 const selected = c.resellerId === selectedResellerId;
                 return (
                   <button
-                    key={c.resellerId}
+                    key={c.resellerId ?? c.userId ?? `conv-${idx}`}
                     type="button"
-                    onClick={() => setSelectedResellerId(c.resellerId)}
+                    disabled={!c.resellerId}
+                    onClick={() => c.resellerId && setSelectedResellerId(c.resellerId)}
                     className={`flex w-full items-center gap-3 px-4 py-3 text-left transition ${
                       selected ? "bg-blue-50" : "hover:bg-slate-50"
                     }`}
@@ -197,14 +198,14 @@ export default function ChatModule({ area = "admin" }) {
                   No messages yet. Say hello!
                 </p>
               ) : (
-                messages.map((m) => {
+                messages.map((m, idx) => {
                   const isMine = isAdmin
                     ? m.senderRole === "SUPER_ADMIN" || m.senderRole === "ADMIN"
                     : m.senderRole === "RESELLER";
 
                   return (
                     <div
-                      key={m.id}
+                      key={m.id ?? m._id ?? `msg-${idx}`}
                       className={`flex ${isMine ? "justify-end" : "justify-start"}`}
                     >
                       <div

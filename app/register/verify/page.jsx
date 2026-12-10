@@ -119,26 +119,27 @@ function VerifyRegistrationContent() {
   // Verified success screen
   if (verified) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
-        <section className="w-full max-w-md rounded-2xl border border-green-500/20 bg-slate-900 p-8 text-center shadow-xl">
-          <div className="mb-4 text-5xl text-green-400">✓</div>
+      <main className="flex min-h-screen items-center justify-center bg-dark-surface px-4 text-dark-on-surface">
+        <section className="w-full max-w-md rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-xl">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-2xl font-bold text-emerald-700">
+            ✓
+          </div>
 
-          <h1 className="mb-3 text-2xl font-bold text-green-400">
+          <h1 className="mb-3 font-headline text-2xl font-bold text-emerald-700">
             Email Verified!
           </h1>
 
-          <p className="mb-6 text-sm text-slate-300">
+          <p className="mb-6 text-sm text-dark-on-surface-variant">
             {message}
           </p>
 
-          <div className="rounded-xl bg-blue-950/40 p-4 text-sm text-blue-200">
-            Your reseller application is awaiting Super Admin
-            approval. You will be able to log in after approval.
+          <div className="rounded-xl border border-dark-primary/20 bg-blue-50 p-4 text-sm font-medium text-dark-primary">
+            Your reseller account is now active. You can log in immediately and access your dashboard.
           </div>
 
           <Link
-            href="/reseller/auth"
-            className="mt-6 inline-block text-sm text-blue-400 hover:underline"
+            href="/login"
+            className="mt-6 inline-flex items-center justify-center rounded-lg bg-dark-primary px-6 py-2.5 text-sm font-semibold text-white hover:bg-dark-primary-container"
           >
             Go to Login
           </Link>
@@ -149,33 +150,33 @@ function VerifyRegistrationContent() {
 
   // OTP verification screen
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-16 text-white">
-      <section className="w-full max-w-md rounded-2xl border border-white/10 bg-slate-900 p-6 shadow-2xl sm:p-8">
+    <main className="flex min-h-screen items-center justify-center bg-dark-surface px-4 py-16 text-dark-on-surface">
+      <section className="w-full max-w-md rounded-2xl border border-dark-outline-variant bg-white p-6 shadow-xl sm:p-8">
 
         <div className="mb-5 text-center">
           <div className="mb-4 text-4xl">✉️</div>
 
-          <h1 className="text-2xl font-bold">
+          <h1 className="font-headline text-2xl font-bold text-dark-on-surface">
             Verify Your Email
           </h1>
 
-          <p className="mt-3 text-sm text-slate-400">
+          <p className="mt-3 text-sm text-dark-on-surface-variant">
             Enter the 6-digit OTP sent to your registered email.
           </p>
 
-          <p className="mt-2 break-all text-sm font-semibold text-blue-400">
+          <p className="mt-2 break-all text-sm font-semibold text-dark-primary">
             {email || "Email address missing"}
           </p>
         </div>
 
         {!email && (
-          <div className="mb-4 rounded-lg bg-red-950/60 p-3 text-sm text-red-300">
+          <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
             Email address is missing. Please register again.
           </div>
         )}
 
         <form onSubmit={handleVerify}>
-          <label className="mb-2 block text-sm text-slate-300">
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-dark-on-surface-variant">
             Enter OTP
           </label>
 
@@ -190,15 +191,15 @@ function VerifyRegistrationContent() {
                 e.target.value.replace(/\D/g, "").slice(0, 6)
               )
             }
-            placeholder="Enter 6-digit OTP"
-            className="mb-4 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-center text-xl tracking-[0.5em] text-white outline-none focus:border-blue-400"
+            placeholder="000000"
+            className="mb-4 w-full rounded-lg border border-dark-outline-variant bg-dark-surface px-4 py-3 text-center text-xl font-bold tracking-[0.5em] text-dark-on-surface outline-none focus:border-dark-primary"
             required
           />
 
           {error && (
             <p
               role="alert"
-              className="mb-4 rounded-lg bg-red-950/60 p-3 text-sm text-red-300"
+              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"
             >
               {error}
             </p>
@@ -207,7 +208,7 @@ function VerifyRegistrationContent() {
           {message && (
             <p
               role="status"
-              className="mb-4 rounded-lg bg-green-950/60 p-3 text-sm text-green-300"
+              className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
             >
               {message}
             </p>
@@ -216,14 +217,14 @@ function VerifyRegistrationContent() {
           <button
             type="submit"
             disabled={loading || !email || otp.length !== 6}
-            className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold hover:bg-blue-500 disabled:opacity-60"
+            className="w-full rounded-lg bg-gradient-to-r from-cta-red to-cta-red-hover px-4 py-3 font-semibold text-white shadow-md hover:opacity-95 disabled:opacity-60"
           >
             {loading ? "Verifying..." : "Verify OTP"}
           </button>
         </form>
 
         <div className="mt-6 text-center">
-          <p className="mb-3 text-sm text-slate-400">
+          <p className="mb-3 text-sm text-dark-on-surface-variant">
             Didn&apos;t receive the OTP?
           </p>
 
@@ -233,7 +234,7 @@ function VerifyRegistrationContent() {
             disabled={
               resending || !email || resendCooldown > 0
             }
-            className="text-sm font-semibold text-blue-400 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+            className="text-sm font-semibold text-dark-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
           >
             {resending
               ? "Sending..."
@@ -243,10 +244,10 @@ function VerifyRegistrationContent() {
           </button>
         </div>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
+        <p className="mt-6 text-center text-sm text-dark-on-surface-variant">
           <Link
             href="/register"
-            className="text-blue-400 hover:underline"
+            className="font-semibold text-dark-primary hover:underline"
           >
             Back to Registration
           </Link>
@@ -261,7 +262,7 @@ export default function VerifyRegistrationPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
+        <main className="flex min-h-screen items-center justify-center bg-dark-surface text-dark-on-surface">
           Loading verification page...
         </main>
       }

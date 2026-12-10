@@ -16,9 +16,10 @@ import {
     Save,
     Loader2,
     Building2,
+    Share2,
 } from "lucide-react";
 
-import { apiClient, getContactSettings } from "../../../services";
+import { getContactSettings, updateContactSettings } from "../../../services";
 
 function ContactSettingsForm({ initialData }) {
     const queryClient = useQueryClient();
@@ -30,6 +31,12 @@ function ContactSettingsForm({ initialData }) {
         businessHours: {
             weekdays: initialData.businessHours?.weekdays || "",
             saturday: initialData.businessHours?.saturday || "",
+        },
+        socialLinks: {
+            youtube: initialData.socialLinks?.youtube || "",
+            linkedin: initialData.socialLinks?.linkedin || "",
+            instagram: initialData.socialLinks?.instagram || "",
+            facebook: initialData.socialLinks?.facebook || "",
         },
     });
 
@@ -50,15 +57,18 @@ function ContactSettingsForm({ initialData }) {
         }));
     };
 
-    const saveMutation = useMutation({
-        mutationFn: async () => {
-            const response = await apiClient.put(
-                "/contact/admin/settings",
-                form
-            );
+    const updateSocial = (name, value) => {
+        setForm((prev) => ({
+            ...prev,
+            socialLinks: {
+                ...prev.socialLinks,
+                [name]: value,
+            },
+        }));
+    };
 
-            return response.data;
-        },
+    const saveMutation = useMutation({
+        mutationFn: () => updateContactSettings(form),
 
         onSuccess: () => {
             queryClient.invalidateQueries({
@@ -137,7 +147,7 @@ function ContactSettingsForm({ initialData }) {
                     </h2>
 
                     <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-                        Update your company's address and contact details.
+                        Update your company&apos;s address and contact details.
                     </p>
                 </div>
 
@@ -207,7 +217,7 @@ function ContactSettingsForm({ initialData }) {
                     </h2>
 
                     <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-                        Set your company's working hours.
+                        Set your company&apos;s working hours.
                     </p>
                 </div>
 
@@ -245,6 +255,70 @@ function ContactSettingsForm({ initialData }) {
                         />
                     </div>
 
+                </div>
+            </section>
+
+            {/* Social Media Links */}
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+                <div className="mb-5">
+                    <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
+                        <Share2 size={19} className="text-blue-600" />
+                        Social Media Links
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                        Links added here will be connected to the YouTube, LinkedIn, Instagram, and Facebook icons in the website footer.
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
+                    <div className="min-w-0">
+                        <label className="mb-2 block text-sm font-semibold text-slate-700">
+                            YouTube URL
+                        </label>
+                        <input
+                            type="url"
+                            className={inputClass}
+                            value={form.socialLinks.youtube}
+                            placeholder="https://www.youtube.com/@globalinfotechindia"
+                            onChange={(e) => updateSocial("youtube", e.target.value)}
+                        />
+                    </div>
+                    <div className="min-w-0">
+                        <label className="mb-2 block text-sm font-semibold text-slate-700">
+                            LinkedIn URL
+                        </label>
+                        <input
+                            type="url"
+                            className={inputClass}
+                            value={form.socialLinks.linkedin}
+                            placeholder="https://www.linkedin.com/company/global-infotech-india"
+                            onChange={(e) => updateSocial("linkedin", e.target.value)}
+                        />
+                    </div>
+                    <div className="min-w-0">
+                        <label className="mb-2 block text-sm font-semibold text-slate-700">
+                            Instagram URL
+                        </label>
+                        <input
+                            type="url"
+                            className={inputClass}
+                            value={form.socialLinks.instagram}
+                            placeholder="https://www.instagram.com/globalinfotechindia"
+                            onChange={(e) => updateSocial("instagram", e.target.value)}
+                        />
+                    </div>
+                    <div className="min-w-0">
+                        <label className="mb-2 block text-sm font-semibold text-slate-700">
+                            Facebook URL
+                        </label>
+                        <input
+                            type="url"
+                            className={inputClass}
+                            value={form.socialLinks.facebook}
+                            placeholder="https://www.facebook.com/globalinfotechindia"
+                            onChange={(e) => updateSocial("facebook", e.target.value)}
+                        />
+                    </div>
                 </div>
             </section>
 

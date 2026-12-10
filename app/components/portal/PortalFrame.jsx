@@ -7,8 +7,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   Activity, Bell, BellRing, Briefcase, ChartNoAxesCombined, ChevronDown, FileText, FolderKanban,
-  LayoutDashboard, LogOut, Menu, MessageSquare, Package, Settings, Tags, UserRound, Users,
-  WalletCards, CalendarClock, Store, UserCog, UserCheck, X, Check, MapPin
+  HelpCircle, LayoutDashboard, LogOut, Menu, MessageSquare, Package, Settings, ShieldCheck, Sparkles, Star, Tags, UserRound, Users,
+  WalletCards, CalendarClock, Store, UserCog, UserCheck, X, Check, MapPin, Scale
 } from "lucide-react";
 import { apiGet, apiPatch, getCurrentUser, logout } from "../../../services";
 
@@ -35,6 +35,12 @@ const adminNav = [
   ["Careers Management", "/admin/careers", Briefcase],
   ["Career Applications", "/admin/career-applications", FileText],
   ["Contact Settings", "/admin/contact-settings", MapPin],
+  ["Hero Section", "/admin/hero", Sparkles],
+  ["Testimonials", "/admin/testimonials", Star],
+  ["FAQ", "/admin/faqs", HelpCircle],
+  ["Why Choose Us", "/admin/why-choose-us", ShieldCheck],
+  ["Industry Partners", "/admin/partners", Store],
+  ["Legal Pages", "/admin/legal", Scale],
   ["Portfolio Management", "/admin/portfolio", FolderKanban],
   ["Team Management", "/admin/team", Users],
   ["Admin Management", "/admin/admins", UserCog],
@@ -230,7 +236,7 @@ export default function PortalFrame({ area, children }) {
   const notifPageHref = area === "admin" ? "/admin/notifications" : "/reseller/notifications";
 
   return (
-    <div className={`${poppins.className} portal-content min-h-screen overflow-x-hidden bg-[#f8fafc] text-slate-900`}>
+    <div className={`${poppins.className} portal-content min-h-screen overflow-x-clip bg-[#f8fafc] text-slate-900`}>
       {/* Desktop Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-68 flex-col border-r border-slate-200 bg-white shadow-xs lg:flex">
         <div className="flex h-16 items-center border-b border-slate-200 px-5">
@@ -286,9 +292,9 @@ export default function PortalFrame({ area, children }) {
         </div>
       </aside>
 
-      {/* Main Column with Top Header */}
-      <div className="min-w-0 lg:pl-68">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 shadow-xs backdrop-blur-md sm:px-6 lg:px-8">
+      {/* Main Column with Fixed Top Header */}
+      <div className="min-w-0 pt-16 lg:pl-68">
+        <header className="fixed inset-x-0 top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 shadow-xs backdrop-blur-md sm:px-6 lg:left-68 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"

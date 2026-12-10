@@ -1,34 +1,30 @@
-import React from "react"
+"use client";
 
-function Portfolio() {
+import React from "react";
+import { TypewriterHeading, WordReveal } from "../components/ScrollReveal";
+import TechBackground from "../components/TechBackground";
+
+export default function Portfolio() {
   return (
-    <div className="bg-[#050816] text-gray-300">
-
-      {/* HERO SECTION */}
-      <section className="min-h-[420px] flex flex-col items-center justify-center text-center px-6 bg-gradient-to-r from-[#0b0f2a] via-[#1a1d45] to-[#2a1c54]">
-
-        {/* Badge */}
-        <div className="border border-blue-500 text-blue-400 text-xs tracking-widest px-5 py-2 rounded-full mb-6">
+    <section className="relative overflow-hidden border-b border-dark-outline-variant bg-gradient-to-b from-dark-background via-dark-surface to-dark-background py-16 text-center lg:py-20">
+      <TechBackground variant="hero" />
+      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-4 px-3 sm:px-5 lg:px-6">
+        <span className="rounded-full bg-dark-primary px-4 py-1.5 font-body text-xs font-bold uppercase tracking-widest text-dark-on-primary shadow-md">
           Our Work
-        </div>
-
-        {/* Heading */}
-        <h2 className="text-4xl md:text-5xl font-bold">
-          Portfolio{" "}
-          <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-cyan-400 bg-clip-text text-transparent">
-            Global Infotech India
-          </span>
-        </h2>
-
-        {/* Description */}
-        <p className='text-gray-400 text-base sm:text-lg md:text-xl leading-relaxed px-2 sm:px-20 lg:px-60 mt-6'>
-          A showcase of projects we've built for clients across India and beyond.
-        </p>
-
-      </section>
-    </div>
+        </span>
+        <TypewriterHeading
+          as="h1"
+          immediate
+          speed={48}
+          text="Portfolio — Global Infotech India"
+          highlight="Global Infotech India"
+          className="font-headline text-4xl font-extrabold tracking-tight text-dark-on-surface sm:text-5xl"
+        />
+        <WordReveal
+          text="A showcase of enterprise platforms, ERPs, fintech apps, and digital solutions we've built for clients across India and beyond."
+          className="max-w-2xl font-body text-base leading-relaxed text-dark-on-surface-variant sm:text-lg"
+        />
+      </div>
+    </section>
   );
 }
-
-export default Portfolio;
-

@@ -1,25 +1,30 @@
+"use client";
+
 import React from "react";
+import { TypewriterHeading, WordReveal } from "../components/ScrollReveal";
+import TechBackground from "../components/TechBackground";
 
-const MeetTheTeam = () => {
+export default function MeetTheTeam() {
   return (
-    <section className="pt-40 bg-[#0b0f2a] text-center">
-      <div className="inline-block border border-blue-500/30 text-blue-400 text-xs tracking-widest px-5 py-2 rounded-full mb-6 uppercase">
-        Our People
+    <section className="relative overflow-hidden border-b border-dark-outline-variant bg-gradient-to-b from-dark-background via-dark-surface to-dark-background py-16 text-center lg:py-20">
+      <TechBackground variant="hero" />
+      <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-4 px-3 sm:px-5 lg:px-6">
+        <span className="rounded-full bg-dark-primary px-4 py-1.5 font-body text-xs font-bold uppercase tracking-widest text-dark-on-primary shadow-md">
+          Our People
+        </span>
+        <TypewriterHeading
+          as="h1"
+          immediate
+          speed={48}
+          text="Meet the Team"
+          highlight="Team"
+          className="font-headline text-4xl font-extrabold tracking-tight text-dark-on-surface sm:text-5xl"
+        />
+        <WordReveal
+          text="Behind every successful project at Global Infotech India is a team of skilled professionals dedicated to innovation, engineering excellence, and client success."
+          className="max-w-2xl font-body text-base leading-relaxed text-dark-on-surface-variant sm:text-lg"
+        />
       </div>
-
-      <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-        Meet the Team
-      </h2>
-
-      <p className="text-gray-400 text-base sm:text-lg md:text-xl leading-relaxed px-2 sm:px-20 lg:px-60 mt-6">
-        Behind every successful project at GII is a team of skilled
-        professionals dedicated to innovation and quality. By combining
-        experience, creativity, and modern technology, we collaborate
-        to deliver reliable solutions that drive client success and
-        long-term business growth.
-      </p>
     </section>
   );
-};
-
-export default MeetTheTeam;
+}

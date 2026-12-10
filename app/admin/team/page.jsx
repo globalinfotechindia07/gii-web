@@ -20,6 +20,7 @@ const emptyForm = {
     section: "LEADERSHIP",
     name: "",
     role: "",
+    designation: "",
     bio: "",
     image: "",
     initials: "",
@@ -123,6 +124,7 @@ export default function TeamAdminPage() {
             section: member.section,
             name: member.name || "",
             role: member.role || "",
+            designation: member.designation || "",
             bio: member.bio || "",
             image: member.image || "",
             initials: member.initials || "",
@@ -230,8 +232,8 @@ export default function TeamAdminPage() {
                                     setForm({ ...form, section: e.target.value })
                                 }
                             >
-                                <option value="LEADERSHIP">Leadership</option>
-                                <option value="EXPERT">Expert Team</option>
+                                <option value="LEADERSHIP">Our Leadership</option>
+                                <option value="EXPERT">Meet Our Expert Team</option>
                             </select>
                         </div>
 
@@ -260,14 +262,45 @@ export default function TeamAdminPage() {
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-semibold">Designation / Role</label>
+                            <label className="mb-2 block text-sm font-semibold">Role / Department</label>
                             <input
                                 required
+                                list="team-role-options"
                                 className={inputClass}
                                 value={form.role}
                                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                                placeholder="Enter designation"
+                                placeholder="e.g. Our Leadership, Engineering, Design"
                             />
+                            <datalist id="team-role-options">
+                                <option value="Our Leadership" />
+                                <option value="Director & Co-Founder" />
+                                <option value="Engineering" />
+                                <option value="Mobile Engineering" />
+                                <option value="Design" />
+                                <option value="Operations & Delivery" />
+                                <option value="Growth & Sales" />
+                            </datalist>
+                        </div>
+
+                        <div>
+                            <label className="mb-2 block text-sm font-semibold">Designation</label>
+                            <input
+                                required
+                                list="team-designation-options"
+                                className={inputClass}
+                                value={form.designation}
+                                onChange={(e) => setForm({ ...form, designation: e.target.value })}
+                                placeholder="e.g. Director & Co-Founder, Team Lead"
+                            />
+                            <datalist id="team-designation-options">
+                                <option value="Director & Co-Founder" />
+                                <option value="Director & Technology Lead" />
+                                <option value="Operations & Delivery Lead" />
+                                <option value="Team Lead" />
+                                <option value="Full-Stack Engineer" />
+                                <option value="Flutter Developer" />
+                                <option value="UI/UX Product Designer" />
+                            </datalist>
                         </div>
 
                         <div className="md:col-span-2">
@@ -381,7 +414,9 @@ export default function TeamAdminPage() {
 
                                     <div className="min-w-0">
                                         <h3 className="font-semibold text-slate-900">{member.name}</h3>
-                                        <p className="text-sm text-slate-500">{member.role}</p>
+                                        <p className="text-sm text-slate-500">
+                                            {member.designation ? `${member.designation} · ${member.role}` : member.role}
+                                        </p>
                                         <p className="text-xs text-blue-600">
                                             {member.section === "LEADERSHIP" ? "Leadership" : "Expert Team"}
                                             {" · "}

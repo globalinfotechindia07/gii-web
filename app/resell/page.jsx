@@ -5,13 +5,16 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../../services";
 import Image from "next/image";
+import { ArrowRight, CheckSquare } from "lucide-react";
 import { useResellSelection } from "../../context/ResellSelectionContext";
+import { StaggerGrid, StaggerItem, TypewriterHeading, WordReveal } from "../components/ScrollReveal";
+import TechBackground from "../components/TechBackground";
 
 export default function ResellCatalogSelectPage() {
   const router = useRouter();
   const { selectedIds, isSelected, toggleProject } = useResellSelection();
 
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["publicResellProjects", "all"],
     queryFn: () => apiGet("/public/resell-projects", { page: 1, limit: 50 }),
     retry: false,
@@ -19,81 +22,116 @@ export default function ResellCatalogSelectPage() {
 
   const projects = data?.items || [];
 
-  console.log(
-  "PUBLIC PROJECT API RESPONSE:",
-  projects.map((project) => ({
-    id: project.id,
-    name: project.name,
-    slug: project.slug,
-    productId: project.productId,
-  }))
-);
-
   return (
-    <main className="min-h-screen bg-slate-950 py-10 text-white sm:py-14">
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <main className="relative min-h-screen overflow-hidden bg-dark-surface py-12 text-dark-on-surface sm:py-16">
+      <TechBackground variant="subtle" />
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-6">
+        <div className="flex flex-col justify-between gap-4 border-b border-dark-outline-variant pb-6 sm:flex-row sm:items-end">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-400">
-              Select Projects
-            </p>
-            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Choose Projects to Resell</h1>
+            <span className="rounded-full bg-dark-primary px-3.5 py-1 font-body text-xs font-bold uppercase tracking-wider text-dark-on-primary">
+              Partner Catalog
+            </span>
+            <TypewriterHeading
+              as="h1"
+              immediate
+              speed={48}
+              text="Choose Projects to Resell"
+              highlight="Resell"
+              className="mt-3 font-headline text-3xl font-extrabold text-dark-on-surface sm:text-4xl"
+            />
+            <WordReveal
+              text="Select one or more ready-to-launch products to include in your reseller registration."
+              className="mt-1.5 font-body text-sm text-dark-on-surface-variant"
+            />
           </div>
           <button
             type="button"
             onClick={() => router.push("/register")}
-            className="w-full rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500 sm:w-auto"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-md bg-gradient-to-r from-cta-red to-cta-red-hover px-5 py-3 font-body text-sm font-semibold text-white shadow-md transition-opacity hover:opacity-95 sm:w-auto"
           >
-            Proceed to Register ({selectedIds.length})
+            <CheckSquare size={16} />
+            <span>Proceed to Register ({selectedIds.length})</span>
           </button>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {projects.map((project) => (
-            <div
-              key={project.id}
-              className="flex flex-col justify-between rounded-2xl border border-white/10 bg-slate-900 p-5"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Image
-                      src={project.logoUrl || project.logo || "/GII.png"}
-                      alt={project.name}
-                       width={120}
-                       height={120}
-                      className="h-11 w-11 rounded-lg border border-white/10 object-cover bg-slate-950"
-                    />
-                    <div className="min-w-0">
-                      <h2 className="truncate font-bold text-white">{project.name}</h2>
-                      <p className="truncate text-xs text-blue-300">
+        {isPending ? (
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="h-72 animate-pulse rounded-xl border border-dark-outline-variant bg-white" />
+            ))}
+          </div>
+        ) : (
+          <StaggerGrid className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project, idx) => {
+              const checked = isSelected(project.id);
+              const previewImage =
+                project.images?.[0]?.url || project.logoUrl || project.logo || "/GII.png";
+              return (
+                <StaggerItem key={project.id} index={idx} className="h-full">
+                  <article
+                    className={`flex h-full flex-col justify-between overflow-hidden rounded-xl border bg-white shadow-md transition ${
+                      checked ? "border-dark-primary ring-2 ring-dark-primary/20" : "border-dark-outline-variant hover:border-dark-primary"
+                    }`}
+                  >
+                  <div>
+                    <div className="relative h-44 overflow-hidden bg-slate-100">
+                      <Image
+                        src={previewImage}
+                        alt={project.name}
+                        width={640}
+                        height={360}
+                        unoptimized
+                        className="h-full w-full object-cover"
+                      />
+                      {project.categoryName && (
+                        <span className="absolute left-3 top-3 rounded-full bg-dark-primary/90 px-3 py-1 font-body text-xs font-bold text-white shadow-sm">
+                          {project.categoryName}
+                        </span>
+                      )}
+                      <label className="absolute right-3 top-3 flex cursor-pointer items-center gap-2 rounded-lg border border-dark-outline-variant bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-dark-on-surface shadow-sm">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleProject(project.id)}
+                          className="h-4 w-4 accent-dark-primary"
+                        />
+                        <span>Select</span>
+                      </label>
+                    </div>
+
+                    <div className="p-5">
+                      <h2 className="font-headline text-xl font-bold text-dark-on-surface">
+                        {project.name}
+                      </h2>
+                      <p className="mt-1 font-body text-xs font-bold uppercase tracking-wider text-brand-red">
                         {project.subHeading || "Reseller Solution"}
+                      </p>
+                      <p className="mt-2.5 line-clamp-3 font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                        {project.description}
                       </p>
                     </div>
                   </div>
-                  <input
-                    type="checkbox"
-                    checked={isSelected(project.id)}
-                    onChange={() => toggleProject(project.id)}
-                    className="mt-1 h-4 w-4 accent-blue-500"
-                  />
-                </div>
-                <p className="mt-3 line-clamp-3 text-sm text-slate-300">
-                  {project.description}
-                </p>
-              </div>
 
-              <div className="mt-4 pt-3 border-t border-white/10">
-                <Link
-                  href={`/resell/${project.id}`}
-                  className="text-xs font-medium text-blue-300 hover:underline"
-                >
-                  View details & brochure →
-                </Link>
-              </div>
-            </div>
-          ))}
-        </div>
+                  <div className="flex items-center justify-between border-t border-dark-outline-variant/50 bg-dark-surface px-5 py-3.5">
+                    <Link
+                      href={`/resell/${project.id}`}
+                      className="inline-flex items-center gap-1.5 font-body text-sm font-semibold text-dark-primary hover:text-brand-red"
+                    >
+                      <span>View Full Details</span>
+                      <ArrowRight size={15} />
+                    </Link>
+                    {project.pricingModel && (
+                      <span className="font-mono text-xs text-dark-on-surface-variant">
+                        {project.pricingModel}
+                      </span>
+                    )}
+                  </div>
+                </article>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGrid>
+        )}
       </div>
     </main>
   );

@@ -1,152 +1,78 @@
-import React from "react";
+"use client";
 
-const Policy = () => {
+import { useQuery } from "@tanstack/react-query";
+import { getPrivacyPolicy } from "../../services";
+import { getLandingIcon } from "../components/LandingIcons";
+import { StaggerGrid, StaggerItem } from "../components/ScrollReveal";
+
+const FALLBACK_SECTIONS = [
+  {
+    iconName: "Database",
+    title: "1. Information We Collect",
+    body: "We collect information you provide directly when registering as a reseller, submitting a contact inquiry, or applying for a role — including your name, email address, phone number, business details, and project preferences. We also collect essential technical logs (IP address, browser type, session cookies) to keep our portal secure.",
+  },
+  {
+    iconName: "Eye",
+    title: "2. How We Use Your Information",
+    body: "Your data is used strictly to verify your account via OTP, provision access to assigned SaaS projects, process reseller leads and sales commissions, respond to support requests, and send important service notifications.",
+  },
+  {
+    iconName: "Lock",
+    title: "3. Data Protection & Encryption",
+    body: "All sensitive credentials are encrypted at rest using AES-256-GCM encryption, passwords are hashed using industry-standard bcrypt, and authenticated portal sessions use HTTP-only cookies over HTTPS.",
+  },
+  {
+    iconName: "Server",
+    title: "4. Data Sharing & Third Parties",
+    body: "We never sell or rent your personal or client lead data to third parties. Data is shared only with essential infrastructure providers (such as email delivery and cloud hosting) bound by strict confidentiality obligations, or when required by law.",
+  },
+  {
+    iconName: "ShieldAlert",
+    title: "5. Your Rights & Control",
+    body: "You may request access to, correction of, or deletion of your account information at any time. Reseller lead records remain private to your workspace and are never exposed to other resellers.",
+  },
+  {
+    iconName: "Mail",
+    title: "6. Contact for Privacy Inquiries",
+    body: "If you have questions about this Privacy Policy or how your data is handled, please contact our Data Protection team at info@globalinfotechindia.com or call +91 8788610181.",
+  },
+];
+
+export default function Policy() {
+  const { data } = useQuery({
+    queryKey: ["privacyPolicyContent"],
+    queryFn: getPrivacyPolicy,
+    staleTime: 60 * 1000,
+  });
+
+  const sections = data?.sections?.length ? data.sections : FALLBACK_SECTIONS;
+
   return (
-    <section className="bg-[#020617] text-gray-300 py-20 px-6">
-      <div className="max-w-5xl mx-auto">
-
-        {/* Last Updated */}
-        <div className="mb-10">
-          <span className="bg-blue-900/30 text-blue-400 text-sm px-4 py-2 rounded-full border border-blue-500/30">
-            Last Updated: February 27, 2026
-          </span>
-        </div>
-
-        {/* Intro */}
-        <p className="mb-12 text-gray-400 leading-7 text-justify">
-          <span className="text-white font-semibold">
-            Global Infotech India Pvt. Ltd.
-          </span>{" "}
-          ("we", "our", or "us") is committed to protecting your personal
-          information and your right to privacy. This Privacy Policy explains
-          how we collect, use, disclose, and safeguard your information when
-          you visit our website or use our services.
-        </p>
-
-        <div className="space-y-12">
-
-          {/* Section Template */}
-          {[
-            {
-              title: "1. Introduction",
-              content:
-                "We are committed to protecting your personal information and your right to privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information.",
-            },
-            {
-              title: "2. Information We Collect",
-              list: [
-                "Personal Information: Name, email address, phone number, and billing details.",
-                "Usage Data: Browser type, pages visited, and time spent.",
-                "Cookies & Tracking: Used to enhance your experience.",
-              ],
-            },
-            {
-              title: "3. How We Use Your Information",
-              list: [
-                "Provide, operate, and improve services",
-                "Process transactions and communications",
-                "Customer support",
-                "Marketing (with consent)",
-                "Legal compliance",
-              ],
-            },
-            {
-              title: "4. Sharing of Information",
-              content:
-                "We do not sell your personal data. We may share it with service providers, legal authorities, or during business transfers.",
-            },
-            {
-              title: "5. Data Retention",
-              content:
-                "We retain personal information only as long as necessary or required by law.",
-            },
-            {
-              title: "6. Data Security",
-              content:
-                "We use industry-standard security measures, but no system is 100% secure.",
-            },
-            {
-              title: "7. Your Rights",
-              list: [
-                "Access, update, or delete your data",
-                "Withdraw consent",
-                "Restrict processing",
-                "File complaints",
-              ],
-              extra:
-                "To exercise rights, contact: info@globalinfotechindia.com",
-            },
-            {
-              title: "8. Children's Privacy",
-              content:
-                "Our services are not intended for individuals under 18. We do not knowingly collect data from minors.",
-            },
-            {
-              title: "9. International Data Transfers",
-              content:
-                "Your data may be processed in India if accessed from outside.",
-            },
-            {
-              title: "10. Compliance with Indian Law",
-              content:
-                "This policy complies with IT Act 2000 and related rules.",
-            },
-            {
-              title: "11. Changes to This Policy",
-              content:
-                "We may update this policy. Changes will be notified via email or website.",
-            },
-          ].map((section, index) => (
-            <div key={index}>
-              <h4 className="text-white text-xl font-semibold mb-3">
-                {section.title}
-              </h4>
-
-              {section.content && (
-                <p className="text-gray-400 leading-7">
-                  {section.content}
-                </p>
-              )}
-
-              {section.list && (
-                <ul className="list-disc list-inside space-y-2 text-gray-400 leading-7 mt-2">
-                  {section.list.map((item, i) => (
-                    <li key={i}>{item}</li>
-                  ))}
-                </ul>
-              )}
-
-              {section.extra && (
-                <p className="mt-3 text-blue-400">{section.extra}</p>
-              )}
-            </div>
-          ))}
-
-          {/* Contact */}
-          <div>
-            <h4 className="text-white text-xl font-semibold mb-3">
-              12. Contact Us
-            </h4>
-
-            <div className="text-gray-400 space-y-2 leading-7">
-              <p className="text-white font-semibold">
-                Global Infotech India Pvt. Ltd.
-              </p>
-
-              <p> 
-              📧 info@globalinfotechindia.com</p>
-
-              <p>
-                📍 Plot No. 1, Shantiniketan Colony, Ground Floor, Pallavi
-                Apartment, Pratap Nagar, Nagpur – 440022, Maharashtra, India
-              </p>
-            </div>
-          </div>
-
-        </div>
+    <section className="bg-dark-surface py-16 lg:py-20">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+        <StaggerGrid className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          {sections.map((sec, idx) => {
+            const Icon = getLandingIcon(sec.iconName, "ShieldCheck");
+            return (
+              <StaggerItem key={`${sec.title}-${idx}`} index={idx} className="h-full">
+                <article className="flex h-full flex-col gap-3 rounded-xl border border-dark-outline-variant bg-white p-7 shadow-md transition hover:border-dark-primary">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-dark-primary text-white">
+                      <Icon size={19} />
+                    </span>
+                    <h2 className="font-headline text-xl font-bold text-dark-on-surface">
+                      {sec.title}
+                    </h2>
+                  </div>
+                  <p className="whitespace-pre-line font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                    {sec.body}
+                  </p>
+                </article>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
       </div>
     </section>
   );
-};
-
-export default Policy;
+}

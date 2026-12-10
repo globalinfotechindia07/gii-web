@@ -1,178 +1,168 @@
 "use client";
 
-import React, { useEffect } from "react";
-import Head from "next/head"; // ✅ ADDED
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination } from "swiper/modules";
-import AOS from "aos";
-
-import "aos/dist/aos.css";
-import "swiper/css";
-import "swiper/css/pagination";
-
+import Link from "next/link";
 import {
-  Globe,
-  Smartphone,
-  Cloud,
-  Shield,
-  Brain,
-  TrendingUp,
+  ArrowRight, CheckCircle2, Cloud, Globe, Network, ShieldCheck, Smartphone, TrendingUp,
 } from "lucide-react";
+import { ScrollReveal, StaggerGrid, StaggerItem, TypewriterHeading, WordReveal } from "../components/ScrollReveal";
+import TechBackground from "../components/TechBackground";
 
-const services = [
+const EXPERTISE_ITEMS = [
   {
     icon: Globe,
     title: "Web Development",
-    description: "Custom responsive websites & web apps built with the latest technologies for every screen size.",
-    gradient: "from-blue-500/20 to-cyan-500/0",
+    subtitle: "Modern Full-Stack",
+    description:
+      "Custom responsive websites and enterprise web applications built with modern frameworks for every screen size.",
+    points: [
+      "Custom React & Next.js Apps",
+      "REST & GraphQL API Integrations",
+      "SEO & Core Web Vitals Ready",
+    ],
+    cta: "Discuss a Project",
+    href: "/contact-section",
   },
   {
     icon: Smartphone,
     title: "App Development",
-    description: "Native & cross-platform mobile apps for iOS and Android using Flutter & React Native.",
-    gradient: "from-purple-500/20 to-pink-500/0",
+    subtitle: "iOS & Android",
+    description:
+      "Native and cross-platform mobile apps engineered for smooth performance using Flutter and React Native.",
+    points: [
+      "Flutter & React Native Builds",
+      "Offline Sync & Push Alerts",
+      "App Store & Play Store Launch",
+    ],
+    cta: "Build Your App",
+    href: "/contact-section",
   },
   {
     icon: Cloud,
     title: "SaaS & ERP Solutions",
-    description: "Scalable cloud-based SaaS platforms and ERP systems for schools, businesses & enterprises.",
-    gradient: "from-emerald-500/20 to-teal-500/0",
+    subtitle: "Cloud Platforms",
+    description:
+      "Scalable cloud-based SaaS platforms and custom ERP systems tailored for schools, clinics, and enterprises.",
+    points: [
+      "Multi-Tenant Cloud Architecture",
+      "White-Label Reseller Ready",
+      "Role-Based Access & Reports",
+    ],
+    cta: "View SaaS Catalog",
+    href: "/resell",
   },
   {
-    icon: Shield,
+    icon: ShieldCheck,
     title: "Cybersecurity",
-    description: "Penetration testing, security audits, firewall setup & enterprise-grade network architecture.",
-    gradient: "from-red-500/20 to-orange-500/0",
+    subtitle: "Zero-Trust Defense",
+    description:
+      "Penetration testing, security audits, firewall setup, and enterprise-grade network protection.",
+    points: [
+      "VAPT & Compliance Audits",
+      "SSL, WAF & DDoS Hardening",
+      "24/7 Threat Monitoring",
+    ],
+    cta: "Request Security Audit",
+    href: "/services/cybersecurity",
   },
   {
-    icon: Brain,
+    icon: Network,
     title: "IT Consulting",
-    description: "Strategic IT consulting & workflow automation to align technology with your business goals.",
-    gradient: "from-indigo-500/20 to-blue-500/0",
+    subtitle: "Digital Strategy",
+    description:
+      "Strategic IT consulting and workflow automation to align modern technology with your business goals.",
+    points: [
+      "Cloud Migration Roadmaps",
+      "AI & Workflow Automation",
+      "Dedicated CTO Advisory",
+    ],
+    cta: "Book Consultation",
+    href: "/services/it-consulting",
   },
   {
     icon: TrendingUp,
     title: "Digital Marketing",
-    description: "SEO, Google Ads & social media campaigns that drive real traffic and business growth.",
-    gradient: "from-yellow-500/20 to-amber-500/0",
+    subtitle: "Growth & SEO",
+    description:
+      "Data-driven SEO, Google Ads, and social media campaigns that drive qualified traffic and measurable growth.",
+    points: [
+      "Technical SEO & Local Ranking",
+      "Performance Meta & Google Ads",
+      "Conversion Analytics Dashboards",
+    ],
+    cta: "Scale Your Reach",
+    href: "/services/digital-marketing",
   },
 ];
 
-const ServiceCard = ({ service, delay }) => {
-  const Icon = service.icon;
-
+export default function ServicesSection() {
   return (
-    <div
-      data-aos="fade-up"
-      data-aos-delay={delay}
-      className="group relative h-full p-px rounded-3xl overflow-hidden transition-all duration-500 hover:scale-[1.02]"
-    >
-      <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-white/5 group-hover:from-blue-500/50 transition-colors duration-500" />
-
-      <div className="relative h-full bg-[#0f172a]/80 backdrop-blur-2xl p-8 rounded-[calc(1.5rem-1px)] flex flex-col">
-
-        <div className={`absolute top-0 left-0 w-32 h-32 bg-gradient-to-br ${service.gradient} blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
-
-        <div className="relative z-10">
-          <div className="w-16 h-16 flex items-center justify-center rounded-2xl bg-white/5 border border-white/10 mb-8 group-hover:bg-blue-600 group-hover:border-blue-400 transition-all duration-500 group-hover:shadow-[0_0_30px_rgba(37,99,235,0.4)]">
-            <Icon size={30} className="text-blue-400 group-hover:text-white transition-colors" />
-          </div>
-
-          <h3 className="text-2xl font-bold mb-4 tracking-tight group-hover:text-blue-300 transition-colors">
-            {service.title}
-          </h3>
-
-          <p className="text-gray-400 text-base leading-relaxed">
-            {service.description}
-          </p>
-        </div>
-
-      </div>
-    </div>
-  );
-};
-
-const ServicesSection = () => {
-  useEffect(() => {
-    AOS.init({
-      duration: 800,
-      once: true,
-      easing: "ease-out",
-    });
-  }, []);
-
-  return (
-    <>
-      {/* ✅ SEO META ONLY */}
-      <Head>
-        <title>IT Services | Web Development, App Development & Digital Solutions</title>
-
-        <meta
-          name="description"
-          content="Explore Global Infotech India's services including web development, mobile app development, SaaS solutions, cybersecurity, IT consulting, and digital marketing for scalable business growth."
-        />
-
-        <meta
-          name="keywords"
-          content="web development services, mobile app development, SaaS development, ERP solutions, cybersecurity services, IT consulting, digital marketing services, SEO services India, software development company"
-        />
-      </Head>
-
-      <section id="services" className="relative bg-[#020617] text-white py-15 overflow-hidden">
-
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(circle_at_50%_-20%,#1e293b,transparent)] pointer-events-none" />
-        <div className="absolute top-1/4 -left-20 w-80 h-80 bg-blue-600/10 rounded-full blur-[120px] animate-pulse" />
-
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-
-          {/* Heading */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-15 gap-6 ">
-            <div className="max-w-2xl" data-aos="fade-right">
-              <h2 className="text-indigo-400 font-mono text-sm tracking-[0.3em] uppercase ">
+    <section id="expertise" className="relative overflow-hidden bg-dark-surface py-20 lg:py-24">
+      <TechBackground variant="subtle" />
+      <div className="relative z-10 mx-auto flex max-w-[1440px] flex-col gap-12 px-3 sm:px-5 lg:px-6">
+        <ScrollReveal>
+          <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+            <div className="flex flex-col gap-3 lg:col-span-7">
+              <span className="font-body text-xs font-bold uppercase tracking-[0.1em] text-brand-red">
                 Our Expertise
-              </h2>
-              <h2 className="text-4xl md:text-6xl font-extrabold bg-clip-text text-transparent bg-gradient-to-b from-white to-gray-500">
-                Future-Ready <br /> Digital Solutions
-              </h2>
+              </span>
+              <TypewriterHeading
+                text="Future-Ready Digital Solutions"
+                highlight="Digital Solutions"
+                className="text-balance font-headline text-3xl font-bold text-dark-on-surface md:text-5xl md:leading-[54px]"
+              />
             </div>
-            <div className="max-w-sm" data-aos="fade-left">
-              <p className="text-gray-400 text-lg leading-relaxed border-l-2 border-blue-500/30 pl-6">
-                We bridge the gap between complex ideas and seamless digital reality.
-              </p>
+            <div className="lg:col-span-5">
+              <WordReveal
+                text="We bridge the gap between complex business challenges and seamless digital reality across web, mobile, and cloud."
+                className="text-pretty font-body text-base leading-relaxed text-dark-on-surface-variant"
+              />
             </div>
           </div>
+        </ScrollReveal>
 
-          {/* MOBILE SLIDER */}
-          <div className="lg:hidden" data-aos="zoom-in">
-            <Swiper
-              modules={[Autoplay, Pagination]}
-              spaceBetween={24}
-              slidesPerView={1.1}
-              centeredSlides={true}
-              pagination={{ clickable: true, dynamicBullets: true }}
-              autoplay={{ delay: 4000 }}
-              loop={true}
-              className="pb-16"
-            >
-              {services.map((service, index) => (
-                <SwiperSlide key={index}>
-                  <ServiceCard service={service} delay={0} />
-                </SwiperSlide>
-              ))}
-            </Swiper>
-          </div>
-
-          {/* DESKTOP GRID */}
-          <div className="hidden lg:grid grid-cols-3 gap-8">
-            {services.map((service, index) => (
-              <ServiceCard key={index} service={service} delay={index * 100} />
-            ))}
-          </div>
-
-        </div>
-      </section>
-    </>
+        <StaggerGrid className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {EXPERTISE_ITEMS.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <StaggerItem key={item.title} index={idx} className="h-full">
+                <article className="flex h-full flex-col justify-between gap-5 rounded-lg border border-dark-outline-variant bg-dark-surface-container p-7 shadow-lg transition-colors duration-150 hover:border-dark-primary">
+                  <div className="flex flex-col gap-4">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-md border border-dark-primary bg-dark-primary text-dark-on-primary shadow-md">
+                      <Icon size={24} />
+                    </div>
+                    <header className="flex flex-col gap-1">
+                      <h3 className="font-headline text-[22px] font-bold leading-7 text-dark-on-surface">
+                        {item.title}
+                      </h3>
+                      <p className="font-body text-xs font-bold uppercase tracking-wider text-brand-red">
+                        {item.subtitle}
+                      </p>
+                    </header>
+                    <p className="font-body text-sm leading-relaxed text-dark-on-surface-variant">
+                      {item.description}
+                    </p>
+                    <ul className="flex flex-col gap-2 border-t border-dark-outline-variant/50 pt-3 font-body text-sm text-dark-on-surface-variant">
+                      {item.points.map((point) => (
+                        <li key={point} className="flex items-center gap-2">
+                          <CheckCircle2 size={16} className="shrink-0 text-dark-primary" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <Link
+                    href={item.href}
+                    className="inline-flex items-center gap-1.5 font-body text-sm font-semibold text-dark-primary transition-colors hover:text-brand-red"
+                  >
+                    <span>{item.cta}</span>
+                    <ArrowRight size={15} />
+                  </Link>
+                </article>
+              </StaggerItem>
+            );
+          })}
+        </StaggerGrid>
+      </div>
+    </section>
   );
-};
-
-export default ServicesSection;
+}
