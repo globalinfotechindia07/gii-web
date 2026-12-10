@@ -1,10 +1,42 @@
-﻿import axios from "axios";
+import axios from "axios";
 
 export const apiClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL,
   withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
+
+const emitToast = (message, type = "success") => {
+  if (typeof window === "undefined" || !message) return;
+  window.dispatchEvent(new CustomEvent("gii:toast", { detail: { message, type } }));
+};
+
+apiClient.interceptors.response.use(
+  (response) => {
+    const method = (response.config?.method || "").toLowerCase();
+    const url = response.config?.url || "";
+    if (["post", "put", "patch", "delete"].includes(method) && !url.includes("/auth/") && !url.includes("/notifications/")) {
+      const defaults = {
+        post: "Saved successfully.",
+        put: "Updated successfully.",
+        patch: "Updated successfully.",
+        delete: "Deleted successfully.",
+      };
+      const msg = response.data?.message || defaults[method];
+      if (msg) emitToast(msg, "success");
+    }
+    return response;
+  },
+  (error) => {
+    const method = (error.config?.method || "").toLowerCase();
+    const url = error.config?.url || "";
+    if (["post", "put", "patch", "delete"].includes(method) && !url.includes("/auth/")) {
+      const msg = error?.response?.data?.message || error?.message || "Something went wrong.";
+      emitToast(msg, "error");
+    }
+    return Promise.reject(error);
+  }
+);
 
 export const apiGet = async (path, params) => (await apiClient.get(path, { params })).data;
 export const apiPost = async (path, body) => (await apiClient.post(path, body)).data;
@@ -26,8 +58,8 @@ export const getAdminDashboardSummary = async () => (await apiClient.get("/repor
 export const getResellerDashboard = async () => (await apiClient.get("/reseller/dashboard")).data;
 export const getResellerProfile = async () => (await apiClient.get("/reseller/profile")).data.profile;
 export const updateResellerProfile = async (profile) => (await apiClient.put("/reseller/profile", profile)).data.profile;
-export const apiUpload = async (path, formData) => (await apiClient.post(path, formData, { headers: {"Content-Type": "multipart/form-data",},})).data;
-export const apiUploadPut = async (path, formData) => (await apiClient.put(path, formData, { headers: {"Content-Type": "multipart/form-data",},})).data;
+export const apiUpload = async (path, formData) => (await apiClient.post(path, formData, { headers: { "Content-Type": "multipart/form-data", }, })).data;
+export const apiUploadPut = async (path, formData) => (await apiClient.put(path, formData, { headers: { "Content-Type": "multipart/form-data", }, })).data;
 export const downloadFile = async (path, filename) => {
   const response = await apiClient.get(path, { responseType: "blob" });
   const url = URL.createObjectURL(response.data);
@@ -40,3 +72,137 @@ export const downloadFile = async (path, filename) => {
   URL.revokeObjectURL(url);
 };
 export const submitContactForm = async (contactDetails) => (await apiClient.post("/contact", contactDetails)).data;
+// Contact Settings API
+export const getContactSettings = async () =>
+  (await apiClient.get("/contact/settings")).data;
+
+
+export const getPortfolioProjects = async () =>
+  (await apiClient.get("/portfolio")).data;
+
+export const getPortfolioProjectBySlug = async (slug) =>
+  (await apiClient.get(`/portfolio/slug/${slug}`)).data;
+
+export const getAdminPortfolioProjects = async () =>
+  (await apiClient.get("/portfolio/admin")).data;
+
+export const addPortfolioProject = async (payload) =>
+  (await apiClient.post("/portfolio/admin", payload)).data;
+
+export const updatePortfolioProject = async ({ id, ...payload }) =>
+  (await apiClient.put(`/portfolio/admin/${id}`, payload)).data;
+
+export const deletePortfolioProject = async (id) =>
+  (await apiClient.delete(`/portfolio/admin/${id}`)).data;
+
+
+
+export const uploadPortfolioImage = async (file) => {
+  if (!(file instanceof File)) {
+    throw new Error("Please select a valid image file.");
+  }
+
+  const formData = new FormData();
+  formData.append("image", file);
+
+  try {
+    const response = await apiClient.post(
+      "/portfolio/admin/upload",
+      formData,
+      {
+        headers: {
+          "Content-Type": undefined,
+        },
+      }
+    );
+
+    console.log("Portfolio upload response:", response.data);
+
+    return response.data;
+  } catch (error) {
+    console.error("Upload status:", error.response?.status);
+    console.error("Upload response:", error.response?.data);
+    console.error("Upload error:", error.message);
+
+    throw error;
+  }
+};
+
+
+export const getPortfolioImageUrl = (image) => {
+  if (!image) return "";
+
+  // External image URL
+  if (/^https?:\/\//i.test(image)) {
+    return image;
+  }
+
+  const baseURL =
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.NEXT_PUBLIC_BASE_URL ||
+    "";
+
+  const backendOrigin = baseURL.replace(/\/api\/?$/, "");
+
+  // Uploaded backend images
+  if (image.startsWith("/uploads/")) {
+    return `${backendOrigin}${image}`;
+  }
+
+  // Frontend public folder images
+  return image;
+};
+
+
+export const getTeamMembers = async () =>
+  (await apiClient.get("/team/admin")).data;
+
+export const getPublicLeadership = async () =>
+  (await apiClient.get("/team/leadership")).data;
+
+export const getPublicExperts = async () =>
+  (await apiClient.get("/team/experts")).data;
+
+export const addTeamMember = async (payload) =>
+  (await apiClient.post("/team/admin", payload)).data;
+
+export const updateTeamMember = async ({ id, ...payload }) =>
+  (await apiClient.put(`/team/admin/${id}`, payload)).data;
+
+export const deleteTeamMember = async (id) =>
+  (await apiClient.delete(`/team/admin/${id}`)).data;
+
+export const uploadTeamImage = async (file) => {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const response = await apiClient.post(
+    "/team/admin/upload",
+    formData,
+    {
+      headers: {
+        "Content-Type": undefined,
+      },
+    }
+  );
+
+  return response.data;
+};
+
+export const getTeamImageUrl = (image) => {
+  if (!image) return "";
+
+  if (/^https?:\/\//i.test(image)) return image;
+
+  const baseURL =
+    process.env.NEXT_PUBLIC_API_URL ||
+    process.env.NEXT_PUBLIC_BASE_URL ||
+    "";
+
+  const backendOrigin = baseURL.replace(/\/api\/?$/, "");
+
+  return image.startsWith("/uploads/")
+    ? `${backendOrigin}${image}`
+    : image;
+};
+

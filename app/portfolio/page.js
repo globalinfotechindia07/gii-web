@@ -1,17 +1,18 @@
-import React from 'react'
-import Portfolio from './Portfolio'
-import {ProjectsSection} from './ProjectsSection'
-function page() {
+
+import React from "react";
+import Portfolio from "./Portfolio";
+import { ProjectsSection } from "./ProjectsSection";
+
+export const metadata = {
+  title: "Portfolio - GII",
+  description: "Explore projects developed by Global Infotech India.",
+};
+
+export default function PortfolioPage() {
   return (
-
-    <div>
-
-      <title> Portfolio - GII</title>
-      
-   <Portfolio />
-    <ProjectsSection />
-    </div>
-  )
+    <main>
+      <Portfolio />
+      <ProjectsSection />
+    </main>
+  );
 }
-
-export default page

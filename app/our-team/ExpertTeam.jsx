@@ -1,45 +1,23 @@
+
 "use client";
 
 import React from "react";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { getPublicExperts, getTeamImageUrl } from "../../services";
 
 const ExpertTeam = () => {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["publicExperts"],
+    queryFn: getPublicExperts,
+  });
 
-  const experts = [
-    { initials: "DT", name: "Dinesh Tawade", role: "TEAM LEAD", bio: "Leads the development team with expertise in building end-to-end web applications using modern frontend and backend technologies." },
-    { initials: "MS", name: "Mansi Sharma", role: "FULL STACK DEVELOPER", bio: "Skilled in React, Node.js and database design, delivering robust and scalable web solutions." },
-    { initials: "RI", name: "Rohan Itenkar", role: "FULL STACK DEVELOPER", bio: "Passionate developer with hands-on experience across the full software development lifecycle." },
-    { initials: "JS", name: "Jayesh Sharma", role: "PERFORMANCE MARKETER", bio: "Data-driven marketer specializing in Google Ads, Meta campaigns and ROI-focused digital strategies." },
-    { initials: "RN", name: "Riddhi Nahate", role: "FLUTTER DEVELOPER", bio: "Specializes in building beautiful cross-platform mobile applications using Flutter for iOS and Android." },
-    { initials: "GD", name: "Gayatri Dadore", role: "HR", bio: "Manages talent acquisition, employee relations and company culture to build a thriving team at GII." },
-    { initials: "JK", name: "Jay Karangale", role: "BUSINESS DEVELOPMENT ASSOCIATE", bio: "Identifies new business opportunities and nurtures client relationships to drive GII's growth." }
-  ];
-
-  const container = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: 0.15
-      }
-    }
-  };
-
-  const item = {
-    hidden: { opacity: 0, y: 50 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.7 }
-    }
-  };
+  const experts = data?.data || [];
 
   return (
     <section className="relative bg-[#0b0f2a] py-24 px-6 md:px-20 text-center overflow-hidden">
-
-      {/* Background Glow */}
       <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-blue-600/10 blur-[140px] rounded-full" />
 
-      {/* Badge */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -49,7 +27,6 @@ const ExpertTeam = () => {
         Experts
       </motion.div>
 
-      {/* Heading */}
       <motion.h2
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -59,55 +36,74 @@ const ExpertTeam = () => {
         Meet Our Expert Team
       </motion.h2>
 
-      {/* TEAM GRID */}
-      <motion.div
-        variants={container}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        className="grid md:grid-cols-2 lg:grid-cols-4 gap-8"
-      >
-
-        {experts.map((expert, index) => (
-          <motion.div
-            key={index}
-            variants={item}
-            whileHover={{ y: -12, scale: 1.03 }}
-            className="group relative bg-[#111633] p-8 rounded-2xl border border-gray-700 hover:border-blue-500 transition duration-300 overflow-hidden"
-          >
-
-            {/* Hover Glow */}
-            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition bg-gradient-to-br from-blue-500/10 to-indigo-500/10 blur-xl" />
-
-            {/* Avatar */}
+      {isLoading ? (
+        <p className="text-gray-400">Loading expert team...</p>
+      ) : isError ? (
+        <p className="text-red-400">Unable to load expert team.</p>
+      ) : experts.length === 0 ? (
+        <p className="text-gray-400">Expert profiles coming soon.</p>
+      ) : (
+        <motion.div
+          variants={{
+            hidden: {},
+            visible: {
+              transition: { staggerChildren: 0.15 },
+            },
+          }}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
+        >
+          {experts.map((expert) => (
             <motion.div
-              animate={{ y: [0, -6, 0] }}
-              transition={{ duration: 3, repeat: Infinity }}
-              className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full mx-auto mb-6 flex items-center justify-center text-2xl font-bold text-white"
+              key={expert._id}
+              variants={{
+                hidden: { opacity: 0, y: 50 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.7 },
+                },
+              }}
+              whileHover={{ y: -12, scale: 1.03 }}
+              className="group relative bg-[#111633] p-8 rounded-2xl border border-gray-700 hover:border-blue-500 transition duration-300 overflow-hidden"
             >
-              {expert.initials}
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition bg-gradient-to-br from-blue-500/10 to-indigo-500/10 blur-xl" />
+
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 3, repeat: Infinity }}
+                className="relative w-20 h-20 rounded-full mx-auto mb-6 overflow-hidden border-2 border-blue-500"
+              >
+                {expert.image ? (
+                  <img
+                    src={getTeamImageUrl(expert.image)}
+                    alt={expert.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-indigo-600 text-2xl font-bold text-white">
+                    {expert.initials || expert.name.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+              </motion.div>
+
+              <h3 className="relative text-xl font-bold text-white mb-1">
+                {expert.name}
+              </h3>
+
+              <p className="relative text-blue-400 text-[11px] font-bold mb-4 tracking-wider">
+                {expert.role}
+              </p>
+
+              <p className="relative text-gray-400 text-sm leading-relaxed">
+                {expert.bio}
+              </p>
             </motion.div>
-
-            {/* Name */}
-            <h3 className="text-xl font-bold text-white mb-1">
-              {expert.name}
-            </h3>
-
-            {/* Role */}
-            <p className="text-blue-400 text-[11px] font-bold mb-4 tracking-wider">
-              {expert.role}
-            </p>
-
-            {/* Bio */}
-            <p className="text-gray-400 text-sm leading-relaxed">
-              {expert.bio}
-            </p>
-
-          </motion.div>
-        ))}
-
-      </motion.div>
-
+          ))}
+        </motion.div>
+      )}
     </section>
   );
 };

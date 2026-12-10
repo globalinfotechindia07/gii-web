@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import {
   Activity, ArrowUpRight, BadgeCheck, BriefcaseBusiness, ChartNoAxesCombined,
-  CircleDollarSign, LogOut, ShieldCheck, Users,
+  CircleDollarSign, LogOut, ShieldCheck, Sparkles, Users,
 } from "lucide-react";
 import { getAdminDashboardSummary, getCurrentUser, logout } from "../../../services";
 

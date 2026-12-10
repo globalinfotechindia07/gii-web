@@ -1,8 +1,9 @@
-﻿"use client";
+"use client";
 
 import { useMutation } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { registerReseller } from "../../services";
 import { useResellSelection } from "../../context/ResellSelectionContext";
@@ -13,6 +14,8 @@ const inputClass =
 export default function RegisterForm() {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { selectedIds, clearSelection } = useResellSelection();
 
   const mutation = useMutation({
@@ -129,17 +132,37 @@ const handleSubmit = (event) => {
           </label>
           <label className="text-sm text-slate-300">
             Password
-            <input name="password" type="password" minLength={8} required className={inputClass} />
+            <div className="relative mt-1">
+              <input name="password" type={showPassword ? "text" : "password"} minLength={8} required className={`${inputClass} mt-0 pr-10`} />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
           </label>
           <label className="text-sm text-slate-300">
             Confirm password
-            <input
-              name="confirmPassword"
-              type="password"
-              minLength={8}
-              required
-              className={inputClass}
-            />
+            <div className="relative mt-1">
+              <input
+                name="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                minLength={8}
+                required
+                className={`${inputClass} mt-0 pr-10`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+              >
+                {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
           </label>
           <label className="text-sm text-slate-300 sm:col-span-2">
             Address

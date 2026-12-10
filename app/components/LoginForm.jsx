@@ -1,15 +1,17 @@
-﻿"use client";
+"use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { login, logout } from "../../services";
 
 export default function LoginForm({ adminOnly = false }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const mutation = useMutation({
     mutationFn: login,
     onSuccess: (user) => {
@@ -45,7 +47,17 @@ export default function LoginForm({ adminOnly = false }) {
             <input name="email" type="email" autoComplete="username" required className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-400" />
           </label>
           <label className="block text-sm text-slate-300">Password
-            <input name="password" type="password" autoComplete="current-password" required className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 text-white outline-none focus:border-blue-400" />
+            <div className="relative mt-2">
+              <input name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 pr-11 text-white outline-none focus:border-blue-400" />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </label>
           {error && <p role="alert" className="rounded-lg bg-red-950/60 p-3 text-sm text-red-300">{error}</p>}
           <button disabled={mutation.isPending} className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold hover:bg-blue-500 disabled:opacity-60">

@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Activity, Bell, BellRing, Briefcase, ChartNoAxesCombined, ChevronDown, FileText, FolderKanban,
   LayoutDashboard, LogOut, Menu, MessageSquare, Package, Settings, Tags, UserRound, Users,
-  WalletCards, CalendarClock, Store, UserCog, UserCheck, X, Check,
+  WalletCards, CalendarClock, Store, UserCog, UserCheck, X, Check, MapPin
 } from "lucide-react";
 import { apiGet, apiPatch, getCurrentUser, logout } from "../../../services";
 
@@ -32,6 +32,11 @@ const adminNav = [
   ["Documents & Resources", "/admin/documents", FileText],
   ["Sales Management", "/admin/sales", WalletCards],
   ["Reports & Analytics", "/admin/reports", ChartNoAxesCombined],
+  ["Careers Management", "/admin/careers", Briefcase],
+  ["Career Applications", "/admin/career-applications", FileText],
+  ["Contact Settings", "/admin/contact-settings", MapPin],
+  ["Portfolio Management", "/admin/portfolio", FolderKanban],
+  ["Team Management", "/admin/team", Users],
   ["Admin Management", "/admin/admins", UserCog],
   ["Notifications", "/admin/notifications", Bell],
   ["Settings", "/admin/settings", Settings],
@@ -50,6 +55,54 @@ const resellerNav = [
   ["Notifications", "/reseller/notifications", Bell],
   ["Profile", "/reseller/profile", UserRound],
 ];
+
+function ToastContainer() {
+  const [toasts, setToasts] = useState([]);
+
+  useEffect(() => {
+    const onToast = (e) => {
+      const { message, type = "success" } = e.detail || {};
+      if (!message) return;
+      const id = Date.now() + Math.random();
+      setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 3500);
+    };
+    window.addEventListener("gii:toast", onToast);
+    return () => window.removeEventListener("gii:toast", onToast);
+  }, []);
+
+  if (!toasts.length) return null;
+
+  return (
+    <div className="fixed right-4 top-20 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2.5 sm:right-6">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          role="status"
+          className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg backdrop-blur-md transition-all ${t.type === "error"
+            ? "border-rose-200 bg-rose-50/95 text-rose-800"
+            : "border-emerald-200 bg-emerald-50/95 text-emerald-800"
+            }`}
+        >
+          <span className="mt-0.5 shrink-0">
+            {t.type === "error" ? <X size={16} /> : <Check size={16} />}
+          </span>
+          <span className="flex-1 break-words">{t.message}</span>
+          <button
+            type="button"
+            onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+            className="shrink-0 opacity-60 hover:opacity-100"
+            aria-label="Close notification"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function PortalFrame({ area, children }) {
   const pathname = usePathname();
@@ -208,11 +261,10 @@ export default function PortalFrame({ area, children }) {
               key={href}
               href={href}
               aria-current={active === href ? "page" : undefined}
-              className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-150 ${
-                active === href
-                  ? "bg-blue-50 font-semibold text-blue-700"
-                  : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-              }`}
+              className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition duration-150 ${active === href
+                ? "bg-blue-50 font-semibold text-blue-700"
+                : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                }`}
             >
               {active === href && (
                 <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-blue-600" />
@@ -308,9 +360,8 @@ export default function PortalFrame({ area, children }) {
                     {notifications.slice(0, 6).map((n) => (
                       <div
                         key={n.id}
-                        className={`flex items-start justify-between gap-2 px-4 py-3 text-xs ${
-                          n.isRead ? "bg-white" : "bg-blue-50/50"
-                        }`}
+                        className={`flex items-start justify-between gap-2 px-4 py-3 text-xs ${n.isRead ? "bg-white" : "bg-blue-50/50"
+                          }`}
                       >
                         <div className="min-w-0 flex-1">
                           <p className="font-semibold text-slate-900">{n.title}</p>
@@ -449,11 +500,10 @@ export default function PortalFrame({ area, children }) {
                     href={href}
                     onClick={() => setMobileOpen(false)}
                     aria-current={active === href ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                      active === href
-                        ? "bg-blue-50 font-semibold text-blue-700"
-                        : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                    }`}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${active === href
+                      ? "bg-blue-50 font-semibold text-blue-700"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                      }`}
                   >
                     <Icon size={17} className={active === href ? "text-blue-600" : "text-slate-500"} />
                     {label}
@@ -468,6 +518,7 @@ export default function PortalFrame({ area, children }) {
           {children}
         </div>
       </div>
+      <ToastContainer />
     </div>
   );
 }
