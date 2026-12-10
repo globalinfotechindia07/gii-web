@@ -15,7 +15,7 @@ apiClient.interceptors.response.use(
   (response) => {
     const method = (response.config?.method || "").toLowerCase();
     const url = response.config?.url || "";
-    if (["post", "put", "patch", "delete"].includes(method) && !url.includes("/auth/") && !url.includes("/notifications/")) {
+    if (["post", "put", "patch", "delete"].includes(method) && !url.includes("/auth/") && !url.includes("/notifications/") && !url.includes("/visitor-chat/") && !url.includes("/chat/")) {
       const defaults = {
         post: "Saved successfully.",
         put: "Updated successfully.",
@@ -148,6 +148,25 @@ export const getTermsConditions = async () =>
 
 export const updateTermsConditions = async (payload) =>
   (await apiClient.put("/legal/admin/terms", payload)).data;
+
+// Public Visitor Live Chat API
+export const startVisitorChatSession = async (payload) =>
+  (await apiClient.post("/visitor-chat/session", payload)).data;
+
+export const getVisitorChatMessages = async (sessionId) =>
+  (await apiClient.get("/visitor-chat/messages", { params: { sessionId } })).data;
+
+export const sendVisitorChatMessage = async (payload) =>
+  (await apiClient.post("/visitor-chat/messages", payload)).data;
+
+export const getAdminVisitorSessions = async (q) =>
+  (await apiClient.get("/visitor-chat/admin/sessions", { params: q ? { q } : undefined })).data;
+
+export const getAdminVisitorMessages = async (sessionId) =>
+  (await apiClient.get("/visitor-chat/admin/messages", { params: { sessionId } })).data;
+
+export const sendAdminVisitorReply = async (payload) =>
+  (await apiClient.post("/visitor-chat/admin/messages", payload)).data;
 
 
 export const getPortfolioProjects = async () =>

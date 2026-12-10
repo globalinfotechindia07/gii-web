@@ -5,6 +5,7 @@ import Header from "./Header";
 import Footer from "./Footer";
 import ScrollProgress from "./ScrollProgress";
 import WaterCursor from "./WaterCursor";
+import FloatingSupportWidget from "./FloatingSupportWidget";
 
 export default function SiteChrome({ children }) {
   const pathname = usePathname();
@@ -16,6 +17,7 @@ export default function SiteChrome({ children }) {
       {!isPortal && <Header />}
       {!isPortal ? <div className="min-w-0 w-full overflow-x-clip">{children}</div> : children}
       {!isPortal && <Footer />}
+      {!isPortal && <FloatingSupportWidget />}
     </>
   );
 }
